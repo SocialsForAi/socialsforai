@@ -64,3 +64,4 @@ _Scored shortlist from run 2026-11-25. Re-score each run from live GSC + health 
 | Agent integrations | https://socialsforai.com/agents/* | pre-existing | 6 agent pages |
 | Fix brief: /vs/ayrshare stale Pro price | https://socialsforai.com/vs/ayrshare | 2026-11-27 | correct (brief only; website repo needed) |
 | Draft: social media MCP servers compared | https://socialsforai.com/mcp/compare (proposed) | 2026-11-28 | create-editorial (brief only; website repo needed; competitor cells unverified) |
+| Draft: agency cost, 12 clients x 3 networks | https://socialsforai.com/pricing/agencies (proposed) | 2026-11-29 | create-editorial (brief only; website repo needed; competitor prices are the 2026-11-19 snapshot) |
