@@ -18,6 +18,10 @@ One API to post to social networks, built for AI agents and the apps that run th
 
 Call `GET https://socialsforai.com/v1/platforms` for the networks available right now and their limits.
 
+## Pricing
+
+There is a free plan and one paid plan, priced by active account (an account that posted that month). Current prices, limits and a cost estimate for your setup: https://socialsforai.com/pricing.md. An agent cannot pay; it can create an upgrade link (`socials upgrade pro`) for a person to open.
+
 ## Install
 
 ### MCP server (any MCP client)
