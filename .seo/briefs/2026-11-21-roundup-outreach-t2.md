@@ -98,7 +98,7 @@ none of the 27 tools are described as offering all three in combination for agen
 | URL | https://socialsforai.com |
 | MCP server URL | https://socialsforai.com/api/mcp |
 | Transport | Streamable HTTP (hosted) |
-| Networks | X, LinkedIn, Bluesky, Mastodon, Telegram, Discord, Slack, Nostr (8 live; Instagram/Threads/Facebook/TikTok/YouTube in review) |
+| Networks | X, LinkedIn, Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, DEV (dev.to) (9 live; Instagram/Threads/Facebook/TikTok/YouTube in review) |
 | Free tier | 3 accounts, 100 posts/month |
 | Key agent features | Idempotency key (no duplicate on retry), machine-readable error.fix field, approval workflow (agent proposes → human approves via URL), sub-agent scoped keys, no credential handling |
 | Source | https://socialsforai.com/api/mcp (MCP endpoint, verified 2026-11-21), SKILL.md |

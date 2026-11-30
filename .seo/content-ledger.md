@@ -65,3 +65,4 @@ _Scored shortlist from run 2026-11-25. Re-score each run from live GSC + health 
 | Fix brief: /vs/ayrshare stale Pro price | https://socialsforai.com/vs/ayrshare | 2026-11-27 | correct (brief only; website repo needed) |
 | Draft: social media MCP servers compared | https://socialsforai.com/mcp/compare (proposed) | 2026-11-28 | create-editorial (brief only; website repo needed; competitor cells unverified) |
 | Draft: agency cost, 12 clients x 3 networks | https://socialsforai.com/pricing/agencies (proposed) | 2026-11-29 | create-editorial (brief only; website repo needed; competitor prices are the 2026-11-19 snapshot) |
+| Correction: network count 8 to 9 (DEV live) in truth.md and four briefs | .seo/truth.md; .seo/briefs/ | 2026-11-30 | correct (internal ledger and unsent briefs; no live page touched) |

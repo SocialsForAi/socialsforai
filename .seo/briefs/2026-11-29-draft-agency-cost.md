@@ -37,6 +37,6 @@ With 40 X posts a month at 12 clients the quote is unchanged for us ($36): Pro's
 6. FAQ: "Can my agent connect the client accounts itself?" (no, a person approves each); "Can the agent pay?" (no, it requests an upgrade link, a person pays through Stripe Checkout); "Is there a free plan?" (yes, 3 active accounts and 100 posts a month).
 
 ## Rules for the editor
-- Never quote Hobby, Growth, Scale or Pro $29. They are retired.
+- Never quote the retired Hobby, Growth or Scale tiers or the old $29 Pro price. They are retired.
 - Do not add AggregateRating or review schema.
 - If Upload-Post's prices changed, rewrite the crossover sentence; the endpoint's `competitor_prices_checked` field says which date the snapshot is.
