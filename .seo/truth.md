@@ -5,6 +5,7 @@ _Updated: homepage socialsforai.com (health diff 2026-11-19) — network status 
 _Updated 2026-11-23: homepage FAQ verified — company address, contact email, MCP Registry ID, credentials-at-rest, data deletion URL added. Pricing page read — plan pricing and billing model added._
 _Updated 2026-11-25: pricing changed on 2026-11-24 (v5). Free (3 active accounts) and Pro ($10/mo for 10 active accounts, then $1 each) are the only plans; Hobby, Growth, Scale and the $29 Pro are retired._
 _Confirmed 2026-11-26 against live pricing.md and the owner note; no change needed. Outreach brief 2026-11-24 corrected._
+_Updated 2026-11-30: DEV (dev.to) is live (9 networks); the 8-network rows and the earlier "dev.to is not a network" reading are superseded. Pricing rows re-checked against pricing.md today and match the owner fact of 2026-11-25; unchanged._
 _Re-derive whenever pricing, plans, integrations, or network support changes._
 
 ---
@@ -20,8 +21,9 @@ _Re-derive whenever pricing, plans, integrations, or network support changes._
 | Pricing page | https://socialsforai.com/pricing.md | skills/socialsforai/SKILL.md §7 | 2026-11-18 |
 | API key shown once | yes — shown once at signup | skills/socialsforai/SKILL.md §1 | 2026-11-18 |
 | Agent can self-register | yes — POST /v1/workspaces, no auth | skills/socialsforai/SKILL.md §1 | 2026-11-18 |
-| Networks: total on roadmap | 16 | homepage "8 of 16 networks live" | 2026-11-19 |
-| Networks: currently live count | 8 | homepage "8 of 16 networks live" | 2026-11-19 |
+| Networks: total on roadmap | 16 | homepage "8 of 16 networks live" (2026-11-19); the homepage no longer states the count | 2026-11-19 |
+| Networks: currently live count | 9 (the eight below plus DEV / dev.to) | GET /v1/platforms; socialsforai.com/llms.txt "Live now"; homepage "live today" | 2026-11-30 |
+| Networks: DEV (dev.to) | live (articles; platform id devto) | GET /v1/platforms available:true; llms.txt | 2026-11-30 |
 | Networks: X (Twitter) | live | SKILL.md §2; homepage network table | 2026-11-19 |
 | Networks: LinkedIn | live | SKILL.md §2; homepage network table | 2026-11-19 |
 | Networks: Bluesky | live | SKILL.md §2; homepage network table | 2026-11-19 |
@@ -87,7 +89,7 @@ Claims where being wrong is a revenue or trust problem:
 | Free plan limits (3 accounts, 100 posts) | Revenue | Could cause unexpected billing if wrong. Verify against live /v1/workspace on plan changes. |
 | Idempotency guarantee | Correctness | An agent that retries under the belief this holds and gets a duplicate post is a severe bug. Keep this in truth-checks.json. |
 | Instagram / YouTube / TikTok support | Reputation | These are "in review" per the homepage as of 2026-11-19. Do NOT claim they are live. The /instagram-api page on the site may need a disclaimer that the network is in review. |
-| "8 of 16 networks live" count | Reputation | Do not state a different network count in content without re-checking /v1/platforms or the homepage. |
+| Live network count (9 as of 2026-11-30: X, LinkedIn, Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, DEV) | Reputation | Was 8 until DEV went live. Do not state a count in content without re-checking /v1/platforms. Pinterest: connecting works, posting waits on Pinterest access (llms.txt 2026-11-30); the homepage still says coming soon; call it not live. |
 | Paid plan price (Pro $10/mo for 10 active accounts, then $1 each) | Revenue | Pricing read from socialsforai.com/pricing on 2026-11-25 (changed 2026-11-24). Never quote Hobby, Growth, Scale or Pro $29 — they are retired. Re-verify whenever a plan change is announced. Do not state different prices in content without re-reading the pricing page. |
 | Contact email (lee@socialsforai.com) | Trust | Used in product FAQ and pyproject.toml. Must match across all public content. |
 | MCP Registry ID (io.github.SocialsForAi/socialsforai) | Trust | From server.json and homepage FAQ. Must be quoted exactly when directing users to the MCP Registry. |

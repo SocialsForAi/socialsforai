@@ -111,7 +111,7 @@ AEO panel not yet run — citation counts not available. SERP rank page 1 (confi
 MCP server: https://socialsforai.com/api/mcp (hosted, Streamable HTTP)  
 MCP Registry ID: io.github.SocialsForAi/socialsforai
 
-Networks (live): X, LinkedIn, Bluesky, Mastodon, Telegram, Discord, Slack, Nostr — 8 live;
+Networks (live): X, LinkedIn, Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, DEV (dev.to) — 9 live;
 Instagram, Threads, Facebook, TikTok, YouTube in review  
 Free tier: 3 accounts, 100 posts/month, no credit card  
 Paid plan: Pro $10/mo (10 accounts, then $1 per extra account; unlimited posts)
@@ -175,7 +175,7 @@ AEO panel not yet run — citation counts not available. SERP rank page 1 (confi
 
 **SocialsForAI** — https://socialsforai.com  
 MCP server: https://socialsforai.com/api/mcp  
-Networks: X, LinkedIn, Bluesky, Mastodon, Telegram, Discord, Slack, Nostr (8 live)  
+Networks: X, LinkedIn, Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, DEV (dev.to) (9 live)  
 Free tier: 3 accounts, 100 posts/month | Pro: $10/mo for 10 active accounts, then $1 per extra
 
 Built specifically for Claude and ChatGPT agents: idempotency keys (safe retries), structured

@@ -10,7 +10,7 @@ Not published. The website repo is not visible to this worker, so this is a read
 **Meta description:** How the social media MCP servers differ: connect flow, networks live today, approval gates and price for 3, 10 and 36 accounts. Threads is in review with us.
 
 ## Short answer (top of page, extractable)
-SocialsForAI is a hosted MCP server at `https://socialsforai.com/api/mcp` (Streamable HTTP, OAuth sign-in). Live today: X, Bluesky, LinkedIn, Mastodon, Telegram, Discord, Slack, Nostr (8 of 16 on the roadmap; Threads, Instagram, Facebook, TikTok and YouTube are in review, so a Threads post is not possible yet; confirm the list at `/v1/platforms` before publishing). Free covers 3 active accounts and 100 posts a month. Pro is $10 a month for 10 active accounts, then $1 per extra active account. It is the only paid plan.
+SocialsForAI is a hosted MCP server at `https://socialsforai.com/api/mcp` (Streamable HTTP, OAuth sign-in). Live today: X, Bluesky, LinkedIn, Mastodon, Telegram, Discord, Slack, Nostr, DEV (dev.to) (9 live; 16 on the roadmap; Threads, Instagram, Facebook, TikTok and YouTube are in review, so a Threads post is not possible yet; confirm the list at `/v1/platforms` before publishing). Free covers 3 active accounts and 100 posts a month. Pro is $10 a month for 10 active accounts, then $1 per extra active account. It is the only paid plan.
 
 ## Table (fill every cell from a dated source; cells marked VERIFY are not yet checked)
 | | SocialsForAI | Buffer | Postiz | Late (Zernio) | Ayrshare |
