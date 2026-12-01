@@ -1,4 +1,5 @@
 {
+  "google": {"gen_ai_control": {"state": "included", "checked": "2026-11-30", "source": "Search Console settings, read in the UI"}},
   "_comment": "Merged config for /seo. Written once by references/foundation.md §1 and never overwritten. Real configs drift from this template — add keys where they fit the file you found, never reshape an existing config to match this shape. null means 'not detected yet, fill on first need'.",
   "site": {
     "domain": "socialsforai.com",
