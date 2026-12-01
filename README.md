@@ -22,6 +22,10 @@ Call `GET https://socialsforai.com/v1/platforms` for the networks available righ
 
 There is a free plan and one paid plan, priced by active account (an account that posted that month). Current prices, limits and a cost estimate for your setup: https://socialsforai.com/pricing.md. An agent cannot pay; it can create an upgrade link (`socials upgrade pro`) for a person to open.
 
+## Compared with other tools
+
+Side-by-side pages with prices and trade-offs: [Ayrshare](https://socialsforai.com/vs/ayrshare), [Postiz](https://socialsforai.com/vs/postiz), [Zernio](https://socialsforai.com/vs/zernio), [Upload-Post](https://socialsforai.com/vs/upload-post), [Post Bridge](https://socialsforai.com/vs/post-bridge), [Blotato](https://socialsforai.com/vs/blotato); all of them at https://socialsforai.com/vs. The same setup priced at each service is in https://socialsforai.com/pricing.md. The MCP server and the networks it reaches: https://socialsforai.com/mcp.
+
 ## Install
 
 ### MCP server (any MCP client)
@@ -202,10 +206,6 @@ Scopes are `posts:read`, `posts:write`, `accounts:read`, `accounts:write` and `a
 | `ai-sdk/` | The `@socialsforai/ai-sdk` npm package (Vercel AI SDK tools) |
 | `tools/` | The shared agent tool definitions; `node tools/build-tools.mjs` copies them into each package |
 | `AGENTS.md` | Short instructions for coding agents working with this repository |
-
-## Pricing
-
-Billed per account that posted in the month; connected accounts that stay idle cost nothing. There is a free plan. Current plans: https://socialsforai.com/pricing
 
 ## Privacy and terms
 
