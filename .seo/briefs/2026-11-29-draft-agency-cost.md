@@ -40,3 +40,5 @@ With 40 X posts a month at 12 clients the quote is unchanged for us ($36): Pro's
 - Never quote the retired Hobby, Growth or Scale tiers or the old $29 Pro price. They are retired.
 - Do not add AggregateRating or review schema.
 - If Upload-Post's prices changed, rewrite the crossover sentence; the endpoint's `competitor_prices_checked` field says which date the snapshot is.
+
+last_verified 2026-12-02: Ayrshare (Premium $149, Business from $599) and Upload-Post (Basic $24 + 10-profile pack $25 = $49; Professional $50 + 15-pack $35 = $85; Business $438) re-read from their own pricing pages; unchanged since the 2026-11-19 snapshot. Postiz, Zernio, Post Bridge and Blotato not re-read. Upload-Post's page also shows annual-billing headline figures ($16/$33/$118/$350) next to the monthly ones used here.

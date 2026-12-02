@@ -66,4 +66,5 @@ _Scored shortlist from run 2026-11-25. Re-score each run from live GSC + health 
 | Draft: social media MCP servers compared | https://socialsforai.com/mcp/compare (proposed) | 2026-11-28 | create-editorial (brief only; website repo needed; competitor cells unverified) |
 | Draft: agency cost, 12 clients x 3 networks | https://socialsforai.com/pricing/agencies (proposed) | 2026-11-29 | create-editorial (brief only; website repo needed; competitor prices are the 2026-11-19 snapshot) |
 | Correction: network count 8 to 9 (DEV live) in truth.md and four briefs | .seo/truth.md; .seo/briefs/ | 2026-11-30 | correct (internal ledger and unsent briefs; no live page touched) |
+| Re-verified Ayrshare and Upload-Post prices (unchanged since 2026-11-19); stamped agency-cost brief | .seo/briefs/2026-11-29-draft-agency-cost.md | 2026-12-02 | verify-product (no live page touched) |
 | README: removed duplicate Pricing section, added "Compared with other tools" links to /vs pages, pricing.md and /mcp | README.md | 2026-12-01 | refresh (links only, no new claims; GitHub README is an agent-retrievable surface for the handoff queries) |
