@@ -1,0 +1,20 @@
+{
+ "site": "sc-domain:socialsforai.com",
+ "window": "2026-08-30..2026-11-30 (3 months; no prior-window comparison, the site is new)",
+ "pulled": "2026-12-03",
+ "dimensions": ["page"],
+ "totals": {"clicks": 3, "impressions": 1541, "pages_with_impressions": 38},
+ "rows": [
+  ["/", 2, 13, 3], ["/social-media-api", 1, 30, 66.7], ["/agents/claude-code", 0, 4, 7.5], ["/agents/claude-desktop", 0, 3, 7.7],
+  ["/agents/cursor", 0, 10, 83], ["/agents/hermes-agent", 0, 7, 13.3], ["/agents/n8n", 0, 1, 8], ["/bluesky-character-limit", 0, 26, 53.3],
+  ["/crosspost", 0, 1, 6], ["/instagram-api", 0, 122, 61.9], ["/linkedin-api", 0, 830, 73.3], ["/linkedin-character-limit", 0, 79, 67.4],
+  ["/llms.txt", 0, 9, 7.1], ["/mcp", 0, 37, 91.7], ["/mcp/bluesky", 0, 3, 58.3], ["/mcp/x", 0, 14, 16.9], ["/privacy", 0, 5, 3],
+  ["/schedule-linkedin-posts", 0, 6, 4.7], ["/schedule-tweets", 0, 4, 64], ["/setup", 0, 29, 41.3], ["/signup", 0, 11, 51.5],
+  ["/status", 0, 23, 30.8], ["/terms", 0, 7, 5.6], ["/tiktok-api", 0, 20, 25.8], ["/tools", 0, 10, 30.2],
+  ["/tools/bluesky-character-counter", 0, 27, 68.1], ["/tools/linkedin-post-preview", 0, 2, 31.5], ["/tools/linkedin-text-formatter", 0, 38, 72.1],
+  ["/tools/twitter-character-counter", 0, 29, 45.8], ["/twitter-bot", 0, 37, 45.8], ["/vs", 0, 26, 63.5], ["/vs/ayrshare", 0, 16, 34.7],
+  ["/vs/blotato", 0, 23, 58.4], ["/vs/post-bridge", 0, 37, 50.7], ["/vs/postiz", 0, 6, 69.3], ["/vs/upload-post", 0, 16, 18.2],
+  ["/vs/zernio", 0, 43, 63.8], ["/x-character-limit", 0, 23, 27.3]
+ ],
+ "row_format": ["path", "clicks", "impressions", "position"]
+}
