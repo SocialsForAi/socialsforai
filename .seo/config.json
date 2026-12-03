@@ -48,7 +48,8 @@
     }
   },
   "gsc": {
-    "site_url": null,
+    "site_url": "sc-domain:socialsforai.com",
+    "_comment_connected": "Connected as of 2026-12-03 (openseo list_search_console_sites shows it selected; pulls work). The text below is the older not-connected note.",
     "_comment": "Search Console not connected to this OpenSEO project. Connect at the OpenSEO dashboard to unlock per-page click/impression/CTR data and URL inspection. First run: says so once, then carries on."
   },
   "bing": {
@@ -162,7 +163,7 @@
     "_comment": "No server logs in this repo. AI-crawler evidence runs on health diff alone."
   },
   "tools_detected": {
-    "gsc": false,
+    "gsc": true,
     "bing_webmaster": false,
     "dfs": true,
     "_comment_dfs": "DataForSEO returned keyword research results but no domain overview data for socialsforai.com (hasData:false — new/low-authority domain).",
