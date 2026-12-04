@@ -3,6 +3,7 @@
 _Sources read: README.md, AGENTS.md, skills/socialsforai/SKILL.md, sdk/package.json, python/pyproject.toml. Date: 2026-11-18._
 _Updated: homepage socialsforai.com (health diff 2026-11-19) — network status table added; "8 of 16 networks live" claim confirmed._
 _Updated 2026-11-23: homepage FAQ verified — company address, contact email, MCP Registry ID, credentials-at-rest, data deletion URL added. Pricing page read — plan pricing and billing model added._
+_Updated 2026-12-04: Pro is now $20/mo for 20 active accounts, then $1 each (it was $10 for 10 from 2026-11-24). Free is unchanged._
 _Updated 2026-11-25: pricing changed on 2026-11-24 (v5). Free (3 active accounts) and Pro ($10/mo for 10 active accounts, then $1 each) are the only plans; Hobby, Growth, Scale and the $29 Pro are retired._
 _Confirmed 2026-11-26 against live pricing.md and the owner note; no change needed. Outreach brief 2026-11-24 corrected._
 _Updated 2026-11-30: DEV (dev.to) is live (9 networks); the 8-network rows and the earlier "dev.to is not a network" reading are superseded. Pricing rows re-checked against pricing.md today and match the owner fact of 2026-11-25; unchanged._
@@ -60,11 +61,11 @@ _Re-derive whenever pricing, plans, integrations, or network support changes._
 | Data deletion URL | /data-deletion | homepage FAQ ("you can disconnect any account or delete all your data at /data-deletion") | 2026-11-23 |
 | Credentials encrypted at rest | yes | homepage FAQ ("Credentials are encrypted at rest") | 2026-11-23 |
 | Free plan | $0 — 3 active accounts, 100 posts/month, no card | socialsforai.com/pricing (read 2026-11-25) | 2026-11-25 |
-| Pro plan price | $10/mo | socialsforai.com/pricing (read 2026-11-25) | 2026-11-25 |
-| Pro plan account limit | 10 active accounts included | socialsforai.com/pricing | 2026-11-25 |
+| Pro plan price | $20/mo | socialsforai.com/pricing (read 2026-12-04) | 2026-12-04 |
+| Pro plan account limit | 20 active accounts included | socialsforai.com/pricing | 2026-12-04 |
 | Pro plan overage | +$1 per extra active account (no cap, no other tiers) | socialsforai.com/pricing | 2026-11-25 |
-| Other paid plans | none — Hobby, Growth, Scale and the $29 Pro were retired on 2026-11-24 | socialsforai.com/pricing; socialsforai.com/llms.txt | 2026-11-25 |
-| Worked prices | 10 accounts $10 · 25 $25 · 50 $50 · 100 $100 | GET socialsforai.com/v1/pricing?accounts=N | 2026-11-25 |
+| Other paid plans | none — Hobby, Growth, Scale and the $29 Pro were retired on 2026-11-24, and the $10 Pro on 2026-12-04 | socialsforai.com/pricing; socialsforai.com/llms.txt | 2026-11-25 |
+| Worked prices | 4 to 20 accounts $20 · 25 $25 · 50 $50 · 100 $100 | GET socialsforai.com/v1/pricing?accounts=N | 2026-12-04 |
 | Paid plans billing | monthly by card through Stripe, from dashboard Billing page | socialsforai.com/pricing | 2026-11-23 |
 | Paid plans meter | active accounts (accounts that published this month); unlimited posts | socialsforai.com/pricing | 2026-11-23 |
 | Agent cannot connect accounts alone | no — a person approves access on each network via connect link | homepage FAQ | 2026-11-23 |
@@ -90,7 +91,7 @@ Claims where being wrong is a revenue or trust problem:
 | Idempotency guarantee | Correctness | An agent that retries under the belief this holds and gets a duplicate post is a severe bug. Keep this in truth-checks.json. |
 | Instagram / YouTube / TikTok support | Reputation | These are "in review" per the homepage as of 2026-11-19. Do NOT claim they are live. The /instagram-api page on the site may need a disclaimer that the network is in review. |
 | Live network count (9 as of 2026-11-30: X, LinkedIn, Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, DEV) | Reputation | Was 8 until DEV went live. Do not state a count in content without re-checking /v1/platforms. Pinterest: connecting works, posting waits on Pinterest access (llms.txt 2026-11-30); the homepage still says coming soon; call it not live. |
-| Paid plan price (Pro $10/mo for 10 active accounts, then $1 each) | Revenue | Pricing read from socialsforai.com/pricing on 2026-11-25 (changed 2026-11-24). Never quote Hobby, Growth, Scale or Pro $29 — they are retired. Re-verify whenever a plan change is announced. Do not state different prices in content without re-reading the pricing page. |
+| Paid plan price (Pro $20/mo for 20 active accounts, then $1 each) | Revenue | Pricing read from socialsforai.com/pricing on 2026-12-04 (changed the same day). Never quote Hobby, Growth, Scale, Pro $29 or Pro $10 — they are retired. Re-verify whenever a plan change is announced. Do not state different prices in content without re-reading the pricing page. |
 | Contact email (lee@socialsforai.com) | Trust | Used in product FAQ and pyproject.toml. Must match across all public content. |
 | MCP Registry ID (io.github.SocialsForAi/socialsforai) | Trust | From server.json and homepage FAQ. Must be quoted exactly when directing users to the MCP Registry. |
 
