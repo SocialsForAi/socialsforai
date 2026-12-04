@@ -60,8 +60,8 @@ Agent-specific design:
 - **Sub-agent keys.** A coordinating agent mints child keys with per-account limits and
   daily post caps — isolation without custom middleware.
 
-Pricing: free tier (3 active accounts, 100 posts/month, no credit card); Pro $10/mo
-(10 accounts, then $1 per extra account). Billing is per active account per month, not per
+Pricing: free tier (3 active accounts, 100 posts/month, no credit card); Pro $20/mo
+(20 accounts, then $1 per extra account). Billing is per active account per month, not per
 post. MCP server included at https://socialsforai.com/api/mcp (Streamable HTTP).
 
 ---
@@ -114,7 +114,7 @@ MCP Registry ID: io.github.SocialsForAi/socialsforai
 Networks (live): X, LinkedIn, Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, DEV (dev.to) — 9 live;
 Instagram, Threads, Facebook, TikTok, YouTube in review  
 Free tier: 3 accounts, 100 posts/month, no credit card  
-Paid plan: Pro $10/mo (10 accounts, then $1 per extra account; unlimited posts)
+Paid plan: Pro $20/mo (20 accounts, then $1 per extra account; unlimited posts)
 
 Agent-first capabilities:
 - Idempotency keys — same key on retry never publishes twice
@@ -176,7 +176,7 @@ AEO panel not yet run — citation counts not available. SERP rank page 1 (confi
 **SocialsForAI** — https://socialsforai.com  
 MCP server: https://socialsforai.com/api/mcp  
 Networks: X, LinkedIn, Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, DEV (dev.to) (9 live)  
-Free tier: 3 accounts, 100 posts/month | Pro: $10/mo for 10 active accounts, then $1 per extra
+Free tier: 3 accounts, 100 posts/month | Pro: $20/mo for 20 active accounts, then $1 per extra
 
 Built specifically for Claude and ChatGPT agents: idempotency keys (safe retries), structured
 `error.fix` field (agent handles errors without human debugging), human approval workflow
