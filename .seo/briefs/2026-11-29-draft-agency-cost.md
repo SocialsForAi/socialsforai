@@ -10,7 +10,7 @@ Not published. The website repo is not visible to this worker, so this is a read
 **Meta description:** What 12 clients on 3 networks costs per month on SocialsForAI, Upload-Post, Postiz, Post Bridge, Blotato, Zernio and Ayrshare. Where we are cheaper and where we are not.
 
 ## Short answer (top of page, extractable)
-An agency with 12 clients on 3 networks each has 36 active accounts. On SocialsForAI that is $36 a month (Pro: $10 for 10 active accounts, then $1 per extra active account). Upload-Post quotes $49 for the same agency (12 profiles: Basic plus a 10-profile pack). Postiz $99, Post Bridge $99, Blotato $97, Zernio $126, Ayrshare $599. We bill only accounts that posted in the month; most others bill every connected account or profile.
+An agency with 12 clients on 3 networks each has 36 active accounts. On SocialsForAI that is $36 a month (Pro: $20 for 20 active accounts, then $1 per extra active account; pricing v6, 2026-12-04. Break-even vs Upload-Post must be recomputed before publishing: the "about 16 clients x 3 networks" figure was derived at the old $10 price). Upload-Post quotes $49 for the same agency (12 profiles: Basic plus a 10-profile pack). Postiz $99, Post Bridge $99, Blotato $97, Zernio $126, Ayrshare $599. We bill only accounts that posted in the month; most others bill every connected account or profile.
 
 Source for all rows: `GET https://socialsforai.com/v1/pricing?clients=12&networks=3` (live 2026-11-29), competitor prices read from each company's pricing page on 2026-11-19. RE-READ every competitor page before publishing; the snapshot is 10 days old.
 

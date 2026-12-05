@@ -5,7 +5,7 @@ export declare const VERSION: string;
 
 export type Platform = "x" | "bluesky" | "linkedin" | "linkedin_page" | "mastodon" | "telegram" | "threads" | "facebook" | "instagram" | "youtube" | "tiktok" | "discord" | "slack" | "nostr" | "reddit" | "sandbox";
 export type Scope = "posts:read" | "posts:write" | "accounts:read" | "accounts:write" | "admin";
-/** The paid plan on sale: $10/mo for 10 active accounts, then $1 per extra active account. */
+/** The paid plan on sale: $20/mo for 20 active accounts, then $1 per extra active account. */
 export type Plan = "pro";
 /** Plans no longer sold; workspaces that subscribed before 2026-11-24 may still report one. */
 export type LegacyPlan = "hobby" | "pro_v4" | "growth" | "scale";
