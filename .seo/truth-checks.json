@@ -108,16 +108,25 @@
     "must_not_match": []
   },
   {
-    "claim": "Stale Pro price never appears in rendered site text (Pro is $10 for 10 accounts, then $1 each; 25 accounts = $25)",
+    "claim": "Stale Pro price never appears (pricing v6, 2026-12-04: Pro is $20 for 20 active accounts, then $1 each; the $29 and $10 Pro are retired)",
     "paths": [
       "README.md",
       "skills/socialsforai/SKILL.md",
+      "cli/README.md",
+      "cli/src/cli.js",
+      "sdk/src/index.d.ts",
       ".seo/briefs/*.md"
     ],
     "must_match": [],
     "must_not_match": [
       "Pro is \\$29",
-      "\\$29 for 25"
+      "\\$29 for 25",
+      "Pro \\$10",
+      "Pro \\(\\$10",
+      "Pro: \\$10",
+      "\\$10/mo for 10",
+      "\\$10 for 10",
+      "\\$10 a month for 10"
     ]
   }
 ]

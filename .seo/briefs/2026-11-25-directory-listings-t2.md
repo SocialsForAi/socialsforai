@@ -80,7 +80,7 @@ Integration" subcategory by the time of submission, select that instead.
 
 **Pricing info (enter in G2 pricing section):**
 - Free: $0/month — 3 active accounts, 100 posts/month
-- Pro: $10/month — 10 active accounts, +$1 per extra active account
+- Pro: $20/month — 20 active accounts, +$1 per extra active account
 - Pricing model: active accounts (accounts that published this month); posts are unlimited
   on paid plans
 - Free trial: yes (free plan, no credit card required)
@@ -166,7 +166,7 @@ platforms do not see SocialsForAI as an option. One submission covers all three 
 
 **Pricing (enter in the form):**
 - Free: $0/month — 3 active accounts, 100 posts/month
-- Pro: $10/month — 10 active accounts, then $1 per extra active account
+- Pro: $20/month — 20 active accounts, then $1 per extra active account
 - Pricing model: monthly subscription, billed by active accounts
 - Free trial: yes (permanent free tier, no time limit, no credit card)
 
