@@ -18,6 +18,16 @@ One API to post to social networks, built for AI agents and the apps that run th
 
 Call `GET https://socialsforai.com/v1/platforms` for the networks available right now and their limits.
 
+## Posting for clients or end users
+
+If your agent or app posts on behalf of other people (clients, or the users of your product):
+
+- Send each person a connect link (`POST /v1/connect-links`). They approve their own account on the network's screen; you never see a password. Set `external_ref` to your own client or user id, then filter with `GET /v1/accounts?external_ref=...` to find that person's accounts.
+- Give a sub-agent a limited key: restrict it to specific accounts (`account_ids`), make every post wait for a human (`require_approval`), or cap posts per day (`daily_post_limit`).
+- Accounts of any kind (yours, clients', end users') are priced the same way, by active account. Estimate your setup at https://socialsforai.com/pricing.md.
+
+Full details in `skills/socialsforai/SKILL.md` and https://socialsforai.com/llms.txt.
+
 ## Pricing
 
 There is a free plan and one paid plan, priced by active account (an account that posted that month). Current prices, limits and a cost estimate for your setup: https://socialsforai.com/pricing.md. An agent cannot pay; it can create an upgrade link (`socials upgrade pro`) for a person to open.
