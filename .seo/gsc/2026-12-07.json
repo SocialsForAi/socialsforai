@@ -1,0 +1,15 @@
+{
+ "site": "sc-domain:socialsforai.com",
+ "window": "2026-11-07..2026-12-04 (28 days)",
+ "pulled": "2026-12-07",
+ "dimensions": ["page"],
+ "totals": {"clicks": 3, "impressions": 2316, "pages_with_impressions": 38},
+ "note": "Rows: [path, clicks, impressions, avg position]. Pages under 30 impressions omitted.",
+ "rows": [
+  ["/linkedin-api", 0, 1220, 71.9], ["/instagram-api", 0, 230, 66.6], ["/linkedin-character-limit", 0, 95, 68.6],
+  ["/twitter-bot", 0, 61, 50.0], ["/tiktok-api", 0, 60, 57.9], ["/vs/zernio", 0, 55, 65.3], ["/social-media-api", 1, 45, 70.5],
+  ["/vs/blotato", 0, 43, 63.2], ["/setup", 0, 42, 41.5], ["/vs/post-bridge", 0, 42, 52.6], ["/bluesky-character-limit", 0, 41, 50.8],
+  ["/mcp", 0, 39, 88.7], ["/tools/linkedin-text-formatter", 0, 38, 72.1], ["/tools/bluesky-character-counter", 0, 37, 71.1],
+  ["/tools/twitter-character-counter", 0, 37, 49.8], ["/x-character-limit", 0, 33, 31.3]
+ ]
+}
