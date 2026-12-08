@@ -1,23 +1,18 @@
-# SEO run 2026-12-07: measure-only
+# SEO run 2026-12-08: measure-only
 
-**Done and why.** I ran no action. Nothing cleared the score floor of 9. Every candidate that could move the site needs the website repo, which this worker cannot see: an MCP comparison page, an Ayrshare alternative page, an agency-cost page, sitemap lastmod and meta description fixes, and refreshed competitor prices on /vs pages.
+**Done and why.** I ran no action. Every candidate that could move the site needs the website repo, which this worker cannot see. That covers an MCP comparison page, an Ayrshare alternative page, an agency-cost page, the new multi-client page, sitemap lastmod and meta description fixes, and the /vs competitor price refresh. Creates are also gated, because 36 of 38 pages with impressions have no clicks.
 
 **Measured and verified.**
-- Search Console, 28 days to 2026-12-04: 3 clicks on 2,316 impressions across 38 pages. Only the homepage (2 clicks, position 17) and /social-media-api (1 click, position 70.5) have clicks. /linkedin-api has 1,220 impressions at position 72. Nothing is close enough to page 1 to act on.
-- Live pricing.md matches the owner fact (Free $0, 3 accounts, 100 posts; Pro $20 with 20 accounts, then $1 each). I did not change the site.
-- Health diff: 52 live pages, 0 broken or redirecting internal links. Three new blog pages appeared (bluesky-vs-x-traffic, earthquake-bot, rss-feed-to-twitter). None quotes a retired price or tier. The two known violations are unchanged: 47 of 52 sitemap lastmods are 2026-11-01, and /, /privacy and /terms share one meta description.
+- Pricing: the first plain fetch of pricing.md returned the retired copy (Pro $10 for 10 accounts). A cache-busted fetch and a second plain fetch both returned the current copy (Pro $20 for 20, then $1 each), which matches your owner fact. llms.txt also says $20. So a stale copy is being served sometimes. I changed nothing.
+- Search Console, 2026-11-08 to 12-05: 3 clicks on about 2,330 impressions across 38 pages. /linkedin-api has 1,304 impressions at position 72. Nothing is near page 1.
+- Health: 52 live pages, 0 broken links. Nine pages changed content (from the site repo, not this loop). The same two violations remain: 47 of 52 sitemap lastmods are 2026-11-01, and /, /privacy and /terms share one meta description.
 - Truth check: 10 rules, 0 contradictions.
-- Not checked: Bing, GA4, AI panel, SERP, backlinks, URL inspection (not connected or not due). No code changed, so no build or type check. git fetch is blocked here, so I could not check main for a newer run record.
+- Not checked: Bing, GA4, AI panel, SERP, backlinks, URL inspection, census. No code changed, so no build or type check. I did not try git fetch of main.
 
-**Left undone for the next run.**
-- All website-repo work.
-- Re-verifying competitor prices (last done 2026-11-19).
-- The census, once a prior 28-day Search Console window exists.
-- Ledger rows for the three new blog URLs.
-- The sdk (18) CI failure, untouched as instructed.
+**Left undone for the next run.** All website-repo work. Competitor price re-verification (last 2026-11-19). Ledger rows for the new blog URLs. The sdk (18) CI failure, untouched as instructed.
 
 **Decisions waiting on you.**
-1. Should the worker get the website repo? Drafts for an MCP comparison page, an Ayrshare alternative page and an agency-cost page already sit in `.seo/briefs/`. The sitemap lastmod and duplicate meta description fixes also need that repo. I recommend yes: it unblocks every ranked candidate. If no, someone with the repo must publish the drafts and make those fixes by hand.
-2. Should someone refresh the "read 2026-11-01" competitor prices on /vs and /vs/post-bridge? pricing.md has a newer table dated 2026-11-19. I recommend yes, when the website repo is next opened.
+1. Should the worker get the website repo? Drafts for the MCP comparison, Ayrshare alternative and agency-cost pages are staged in `.seo/briefs/`. The multi-client page (agents say that story is undocumented) can be written from llms.txt but has nowhere to go. I recommend yes. If no, someone with the repo publishes the drafts and makes the sitemap and meta fixes by hand.
+2. Should someone check why pricing.md sometimes serves the retired $10 Pro copy? Agents reading it then see the wrong price. I recommend yes: check the deployment and cache for that file.
 
-**How it ended.** Committed on `seo/daily`: this run record, a Search Console snapshot and a health snapshot. Nothing was pushed. Spend was $0 of $2.00.
+**How it ended.** Committed on `seo/daily`: the run record, a Search Console snapshot, a health snapshot and two new needs-you rows (NY-23, NY-24). Nothing was pushed. Spend was $0 of $2.00.
