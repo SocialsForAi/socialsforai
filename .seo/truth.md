@@ -7,6 +7,7 @@ _Updated 2026-12-05: pricing changed again on 2026-12-04 (v6). Pro is $20/mo wit
 _Superseded (v5) 2026-11-25: pricing changed on 2026-11-24 (v5). Free (3 active accounts) and Pro ($10/mo for 10 active accounts, then $1 each) are the only plans; Hobby, Growth, Scale and the $29 Pro are retired._
 _Confirmed 2026-11-26 against live pricing.md and the owner note; no change needed. Outreach brief 2026-11-24 corrected._
 _Updated 2026-11-30: DEV (dev.to) is live (9 networks); the 8-network rows and the earlier "dev.to is not a network" reading are superseded. Pricing rows re-checked against pricing.md today and match the owner fact of 2026-11-25; unchanged._
+_Confirmed 2026-12-09: live pricing.md (Free $0, 3 accounts, 100 posts; Pro $20 for 20, +$1 each, only paid plan) matches the owner fact and the rows below; no change._
 _Re-derive whenever pricing, plans, integrations, or network support changes._
 
 ---
