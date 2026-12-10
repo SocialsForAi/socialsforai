@@ -1,0 +1,19 @@
+{
+  "projectTitle": "SocialsForAI",
+  "description": "Social media posting API, MCP server, CLI and SDKs for AI agents: dry run, publish, schedule, approvals, metrics.",
+  "excludeFolders": [
+    ".seo",
+    "node_modules",
+    "test",
+    "tests",
+    "assets"
+  ],
+  "rules": [
+    "Run a dry run (preflight) before publishing a post.",
+    "Reuse the same idempotency key when retrying a request so a post is never published twice.",
+    "Never print or log the API key (sk_...).",
+    "Social accounts are connected by their owner: through a connect link the owner opens, or with credentials the owner provides (an app password, token or webhook URL). Never ask for a main account password.",
+    "Do not publish text the user has not seen unless they asked for unattended posting.",
+    "For plans and limits read https://socialsforai.com/pricing.md; for networks read https://socialsforai.com/v1/platforms."
+  ]
+}
