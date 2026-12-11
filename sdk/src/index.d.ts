@@ -296,8 +296,14 @@ export interface Usage {
   object: "usage";
   period: { start: string; end: string };
   plan: { id: string; name: string; monthly_price: number; included_active_accounts: number; overage_per_account: number | null; monthly_post_limit: number | null; legacy?: boolean };
+  /** Workspaces the plan covers: every workspace with the same owner (1 when there is no owner). */
+  workspaces_on_plan: number;
+  /** Across every workspace on the plan. */
   active_accounts: number;
+  /** Across every workspace on the plan. */
   posts: number;
+  /** This workspace's share of the totals. */
+  this_workspace: { active_accounts: number; posts: number };
   estimated_cost: number | null;
   x_api_fees: { used: number; included: number; billable: number; note: string };
   recommended_plan: { id: string; monthly_cost: number } | null;

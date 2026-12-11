@@ -3,6 +3,7 @@
 _Sources read: README.md, AGENTS.md, skills/socialsforai/SKILL.md, sdk/package.json, python/pyproject.toml. Date: 2026-11-18._
 _Updated: homepage socialsforai.com (health diff 2026-11-19) — network status table added; "8 of 16 networks live" claim confirmed._
 _Updated 2026-11-23: homepage FAQ verified — company address, contact email, MCP Registry ID, credentials-at-rest, data deletion URL added. Pricing page read — plan pricing and billing model added._
+_Updated 2026-12-10: a plan belongs to the owner and covers all their workspaces (a workspace per client costs nothing extra)._
 _Updated 2026-12-04: Pro is now $20/mo for 20 active accounts, then $1 each (it was $10 for 10 from 2026-11-24). Free is unchanged._
 _Updated 2026-11-25: pricing changed on 2026-11-24 (v5). Free (3 active accounts) and Pro ($10/mo for 10 active accounts, then $1 each) are the only plans; Hobby, Growth, Scale and the $29 Pro are retired._
 _Confirmed 2026-11-26 against live pricing.md and the owner note; no change needed. Outreach brief 2026-11-24 corrected._
@@ -67,6 +68,7 @@ _Re-derive whenever pricing, plans, integrations, or network support changes._
 | Other paid plans | none — Hobby, Growth, Scale and the $29 Pro were retired on 2026-11-24, and the $10 Pro on 2026-12-04 | socialsforai.com/pricing; socialsforai.com/llms.txt | 2026-11-25 |
 | Worked prices | 4 to 20 accounts $20 · 25 $25 · 50 $50 · 100 $100 | GET socialsforai.com/v1/pricing?accounts=N | 2026-12-04 |
 | Paid plans billing | monthly by card through Stripe, from dashboard Billing page | socialsforai.com/pricing | 2026-11-23 |
+| Plan scope | one plan covers every workspace with the same owner email; active accounts, posts and Free limits add up across them; a workspace with no owner email is billed alone | socialsforai.com/pricing FAQ; /llms.txt; GET /v1/usage (workspaces_on_plan, this_workspace) | 2026-12-10 |
 | Paid plans meter | active accounts (accounts that published this month); unlimited posts | socialsforai.com/pricing | 2026-11-23 |
 | Agent cannot connect accounts alone | no — a person approves access on each network via connect link | homepage FAQ | 2026-11-23 |
 | Agent cannot pay for plan | no — agent requests upgrade link, human pays via Stripe Checkout | homepage FAQ | 2026-11-23 |
