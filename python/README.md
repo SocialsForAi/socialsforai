@@ -85,3 +85,15 @@ Limit what an agent can do with `socials_tools(tools=["list_accounts", "create_p
 - Docs: https://socialsforai.com/docs
 - MCP server: https://socialsforai.com/api/mcp
 - JavaScript SDK: `npm install @socialsforai/sdk`
+
+## Google Business Profile: reviews and profile edits
+
+```python
+r = socials.accounts.reviews("acc_...")               # a google_business account
+socials.accounts.reply_to_review("acc_...", r["reviews"][0]["id"], "Thank you for the kind words!")
+edit = socials.accounts.update_profile("acc_...", additional_categories=["Family counselor"])
+# edit["approval_url"]: a person approves before anything changes on Google (approval="none" skips it).
+socials.profile_edits.get(edit["id"])
+```
+
+The agent tools include list_reviews, reply_to_review, get_business_profile, update_business_profile and get_profile_edit.

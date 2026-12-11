@@ -8,7 +8,7 @@
  */
 
 export const DEFAULT_BASE_URL = "https://socialsforai.com";
-export const VERSION = "0.2.1";
+export const VERSION = "0.3.0";
 
 /** An error the API returned. `code` is stable; `fix` says what to do; `issues` lists failed checks. */
 export class SocialsError extends Error {
@@ -85,9 +85,21 @@ export class SocialsForAI {
     this.accounts = {
       list: async (params) => (await r("GET", `/v1/accounts${query(params)}`)).data,
       get: (id) => r("GET", `/v1/accounts/${encodeURIComponent(id)}`),
-      /** Connect Bluesky, Mastodon or Telegram with credentials the owner gave you. */
+      /** Connect a network that takes credentials (Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, dev.to, WordPress, Ghost, Teams, Google Chat). */
       connect: (body) => r("POST", "/v1/accounts", { body }),
       disconnect: (id) => r("DELETE", `/v1/accounts/${encodeURIComponent(id)}`),
+      /** Google Business Profile: the location's reviews, with the owner's replies and how many are unanswered. */
+      reviews: (id) => r("GET", `/v1/accounts/${encodeURIComponent(id)}/reviews`),
+      /** Google Business Profile: post or replace the public reply to one review. */
+      replyToReview: (id, reviewId, text) => r("POST", `/v1/accounts/${encodeURIComponent(id)}/reviews/${encodeURIComponent(reviewId)}/reply`, { body: { text } }),
+      deleteReviewReply: (id, reviewId) => r("DELETE", `/v1/accounts/${encodeURIComponent(id)}/reviews/${encodeURIComponent(reviewId)}/reply`),
+      /** Google Business Profile: the profile's fields, plus edits waiting for approval. */
+      profile: (id) => r("GET", `/v1/accounts/${encodeURIComponent(id)}/profile`),
+      /** Google Business Profile: propose a change. Held for approval unless approval: "none"; dry_run: true validates only. */
+      updateProfile: (id, body) => r("PATCH", `/v1/accounts/${encodeURIComponent(id)}/profile`, { body }),
+    };
+    this.profileEdits = {
+      get: (id) => r("GET", `/v1/profile-edits/${encodeURIComponent(id)}`),
     };
 
     this.connectLinks = {

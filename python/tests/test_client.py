@@ -120,3 +120,15 @@ def test_run_tool_maps_paths_queries_bodies_and_returns_errors(api):
     assert run_tool(c, "get_post", {})["error"]["code"] == "missing_argument"
     assert run_tool(c, "nope", {})["error"]["code"] == "unknown_tool"
     assert {t["name"] for t in TOOLS} >= {"create_post", "list_replies", "list_events", "create_posts"}
+
+
+def test_google_business_profile_reviews_and_edits(api):
+    api.routes["GET /v1/accounts/acc_g/reviews"] = lambda r: (200, {"object": "reviews", "unanswered": 1, "reviews": [{"id": "r1"}]})
+    assert client(api).accounts.reviews("acc_g")["unanswered"] == 1
+    api.routes["POST /v1/accounts/acc_g/reviews/r1/reply"] = lambda r: (200, {"object": "review_reply", "text": r["json"]["text"]})
+    assert client(api).accounts.reply_to_review("acc_g", "r1", "Thank you!")["text"] == "Thank you!"
+    api.routes["PATCH /v1/accounts/acc_g/profile"] = lambda r: (200, {"object": "profile_edit_preview", "ok": True})
+    client(api).accounts.update_profile("acc_g", additional_categories=["Family counselor"], dry_run=True)
+    assert api.seen[-1]["json"] == {"additional_categories": ["Family counselor"], "dry_run": True}
+    api.routes["GET /v1/profile-edits/pe_1"] = lambda r: (200, {"object": "profile_edit", "status": "applied"})
+    assert client(api).profile_edits.get("pe_1")["status"] == "applied"

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "socialsforai"
-version = "0.1.0"
+version = "0.2.0"
 description = "Python client and agent tools for SocialsForAI: post to X, LinkedIn, Bluesky, Mastodon, Telegram, Discord and more from code or AI agents."
 readme = "README.md"
 license = "MIT"

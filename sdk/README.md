@@ -42,7 +42,17 @@ console.log("Open this to connect:", link.url);
 const result = await socials.connectLinks.waitFor(link.id);
 ```
 
-Bluesky, Mastodon, Telegram, Discord, Slack and Nostr can also connect with credentials the owner gives you: `socials.accounts.connect({ platform: "bluesky", credentials: { identifier, app_password } })`.
+Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, dev.to, WordPress, Ghost, Microsoft Teams and Google Chat can also connect with credentials the owner gives you: `socials.accounts.connect({ platform: "bluesky", credentials: { identifier, app_password } })`.
+
+### Google Business Profile: reviews and profile edits
+
+```js
+const { reviews, unanswered } = await socials.accounts.reviews("acc_...");        // a google_business account
+await socials.accounts.replyToReview("acc_...", reviews[0].id, "Thank you for the kind words!");
+const edit = await socials.accounts.updateProfile("acc_...", { additional_categories: ["Family counselor"] });
+// edit.approval_url: a person approves before anything changes on Google (approval: "none" skips it).
+await socials.profileEdits.get(edit.id);                                            // applied, rejected or failed
+```
 
 ## Approval before publishing
 
