@@ -13,7 +13,7 @@ from urllib import error as urlerror
 from urllib import parse, request
 
 DEFAULT_BASE_URL = "https://socialsforai.com"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 
 
 class SocialsError(Exception):
@@ -94,7 +94,7 @@ class Accounts(_Group):
         return self._c.request("GET", f"/v1/accounts/{_quote(id)}")
 
     def connect(self, platform: str, credentials: Mapping[str, str], external_ref: str | None = None) -> dict:
-        """Connect Bluesky, Mastodon, Telegram, Discord, Slack or Nostr with credentials the owner gave you (or "sandbox" with {})."""
+        """Connect a network that takes credentials: Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, dev.to, WordPress, Ghost, Teams or Google Chat (or "sandbox" with {})."""
         body: dict[str, Any] = {"platform": platform, "credentials": dict(credentials)}
         if external_ref:
             body["external_ref"] = external_ref
@@ -102,6 +102,38 @@ class Accounts(_Group):
 
     def disconnect(self, id: str) -> dict:
         return self._c.request("DELETE", f"/v1/accounts/{_quote(id)}")
+
+    # Google Business Profile accounts (platform "google_business")
+    def reviews(self, id: str) -> dict:
+        """The location's reviews with the owner's replies, the average rating and how many are unanswered."""
+        return self._c.request("GET", f"/v1/accounts/{_quote(id)}/reviews")
+
+    def reply_to_review(self, id: str, review_id: str, text: str) -> dict:
+        """Post or replace the business's public reply to one review."""
+        return self._c.request("POST", f"/v1/accounts/{_quote(id)}/reviews/{_quote(review_id)}/reply", body={"text": text})
+
+    def delete_review_reply(self, id: str, review_id: str) -> dict:
+        return self._c.request("DELETE", f"/v1/accounts/{_quote(id)}/reviews/{_quote(review_id)}/reply")
+
+    def profile(self, id: str) -> dict:
+        """The profile's fields as Google has them, plus edits waiting for approval."""
+        return self._c.request("GET", f"/v1/accounts/{_quote(id)}/profile")
+
+    def update_profile(self, id: str, *, approval: str | None = None, dry_run: bool = False, **changes: Any) -> dict:
+        """Propose a change to description, website, regular_hours, special_hours or additional_categories.
+        Held for a person's approval (approval_url) unless approval="none"; dry_run=True has Google validate it only."""
+        body: dict[str, Any] = dict(changes)
+        if approval:
+            body["approval"] = approval
+        if dry_run:
+            body["dry_run"] = True
+        return self._c.request("PATCH", f"/v1/accounts/{_quote(id)}/profile", body=body)
+
+
+class ProfileEdits(_Group):
+    def get(self, id: str) -> dict:
+        """Where a proposed profile change stands: pending_approval, applied, rejected or failed."""
+        return self._c.request("GET", f"/v1/profile-edits/{_quote(id)}")
 
 
 class ConnectLinks(_Group):
@@ -238,6 +270,7 @@ class SocialsForAI:
         self.workspaces = Workspaces(self)
         self.workspace = Workspace(self)
         self.accounts = Accounts(self)
+        self.profile_edits = ProfileEdits(self)
         self.connect_links = ConnectLinks(self)
         self.posts = Posts(self)
         self.media = Media(self)

@@ -196,3 +196,16 @@ test("batch create, replies, events and series delete", async () => {
   assert.equal(del.series_canceled, 3);
   assert.deepEqual(seen[3].query, { series: "true" });
 });
+
+test("Google Business Profile: reviews, replies and profile edits", async () => {
+  routes["GET /v1/accounts/acc_g/reviews"] = () => ({ json: { object: "reviews", unanswered: 1, reviews: [{ id: "r1" }] } });
+  assert.equal((await client().accounts.reviews("acc_g")).unanswered, 1);
+  routes["POST /v1/accounts/acc_g/reviews/r1/reply"] = (r) => ({ json: { object: "review_reply", review_id: "r1", text: r.json.text } });
+  assert.equal((await client().accounts.replyToReview("acc_g", "r1", "Thank you!")).text, "Thank you!");
+  routes["PATCH /v1/accounts/acc_g/profile"] = (r) => ({ status: 202, json: { object: "profile_edit", id: "pe_1", status: "pending_approval", changes: r.json } });
+  const edit = await client().accounts.updateProfile("acc_g", { additional_categories: ["Family counselor"] });
+  assert.equal(edit.status, "pending_approval");
+  assert.deepEqual(seen.at(-1).json, { additional_categories: ["Family counselor"] });
+  routes["GET /v1/profile-edits/pe_1"] = () => ({ json: { object: "profile_edit", id: "pe_1", status: "applied" } });
+  assert.equal((await client().profileEdits.get("pe_1")).status, "applied");
+});

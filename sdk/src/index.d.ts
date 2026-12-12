@@ -3,7 +3,39 @@
 export declare const DEFAULT_BASE_URL: string;
 export declare const VERSION: string;
 
-export type Platform = "x" | "bluesky" | "linkedin" | "linkedin_page" | "mastodon" | "telegram" | "threads" | "facebook" | "instagram" | "youtube" | "tiktok" | "discord" | "slack" | "nostr" | "reddit" | "sandbox";
+export type Platform = "x" | "bluesky" | "linkedin" | "linkedin_page" | "mastodon" | "telegram" | "threads" | "facebook" | "instagram" | "youtube" | "tiktok" | "discord" | "slack" | "nostr" | "reddit" | "pinterest" | "google_business" | "devto" | "wordpress" | "ghost" | "tumblr" | "lemmy" | "teams" | "google_chat" | "sandbox";
+
+/** Google Business Profile: one review and the owner's reply. */
+export type Review = { id: string; rating: number | null; text: string | null; author: { name: string | null; anonymous: boolean }; created_at: string | null; updated_at: string | null; reply: { text: string; updated_at: string | null } | null };
+export type Reviews = { object: "reviews"; account_id: string; average_rating: number | null; total_reviews: number | null; unanswered: number; reviews: Review[] };
+export type ReviewReply = { object: "review_reply"; account_id: string; review_id: string; text?: string; updated_at?: string | null; deleted?: boolean };
+export type Day = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
+export type ProfileChanges = {
+  description?: string;
+  website?: string;
+  regular_hours?: { day: Day; open: string; close: string }[];
+  special_hours?: ({ date: string; closed: true } | { date: string; open: string; close: string; closed?: false })[];
+  additional_categories?: string[];
+};
+export type ProfileEdit = { id: string; object: "profile_edit"; account_id: string; status: "pending_approval" | "applying" | "applied" | "rejected" | "failed"; changes: ProfileChanges; approval_url: string | null; google_review_pending: boolean; note: string | null; error: { code: string; message: string; fix?: string } | null; created_at: string; decided_at: string | null };
+export type ProfileEditPreview = { object: "profile_edit_preview"; account_id: string; ok: true; changes: ProfileChanges; before: ProfileChanges; approval: "required" | "none" };
+export type BusinessProfile = {
+  object: "business_profile";
+  account_id: string;
+  title: string | null;
+  description: string | null;
+  website: string | null;
+  phone: string | null;
+  address: string | null;
+  primary_category: string | null;
+  additional_categories: string[];
+  regular_hours: { day: Day; open: string; close: string }[] | null;
+  special_hours: ({ date: string; closed: true } | { date: string; open: string; close: string })[];
+  maps_url: string | null;
+  pending_google_review: boolean;
+  pending_edits: ProfileEdit[];
+};
+
 export type Scope = "posts:read" | "posts:write" | "accounts:read" | "accounts:write" | "admin";
 /** The paid plan on sale: $20/mo for 20 active accounts, then $1 per extra active account. */
 export type Plan = "pro";
@@ -274,7 +306,7 @@ export interface PlatformInfo {
   supports_video: boolean;
   video: { max_count: number; max_mb: number; with_images: boolean } | null;
   daily_post_cap: number;
-  features: { threads: boolean; polls: boolean; documents: boolean; first_comment: boolean; delete: boolean; metrics: boolean; read_replies: boolean; link: "card" | "native" | "text" | "none" };
+  features: { threads: boolean; polls: boolean; documents: boolean; first_comment: boolean; delete: boolean; metrics: boolean; read_replies: boolean; reviews?: boolean; profile_editing?: boolean; link: "card" | "native" | "text" | "none" };
 }
 
 export interface Workspace {
@@ -409,9 +441,17 @@ export declare class SocialsForAI {
   accounts: {
     list(params?: { platform?: Platform; external_ref?: string; status?: "active" | "needs_reauth" }): Promise<Account[]>;
     get(id: string): Promise<Account>;
-    connect(body: { platform: "bluesky" | "mastodon" | "telegram" | "discord" | "slack" | "nostr" | "sandbox"; credentials: Record<string, string>; external_ref?: string }): Promise<Account>;
+    connect(body: { platform: "bluesky" | "mastodon" | "telegram" | "discord" | "slack" | "nostr" | "devto" | "wordpress" | "ghost" | "teams" | "google_chat" | "sandbox"; credentials: Record<string, string>; external_ref?: string }): Promise<Account>;
     disconnect(id: string): Promise<Account>;
+    /** Google Business Profile accounts only. */
+    reviews(id: string): Promise<Reviews>;
+    replyToReview(id: string, reviewId: string, text: string): Promise<ReviewReply>;
+    deleteReviewReply(id: string, reviewId: string): Promise<ReviewReply>;
+    profile(id: string): Promise<BusinessProfile>;
+    updateProfile(id: string, body: ProfileChanges & { approval?: "required" | "none"; dry_run?: boolean }): Promise<ProfileEdit | ProfileEditPreview>;
   };
+
+  profileEdits: { get(id: string): Promise<ProfileEdit> };
 
   connectLinks: {
     create(body?: { platforms?: Platform[]; external_ref?: string; redirect_url?: string; expires_in?: number }): Promise<ConnectLink>;

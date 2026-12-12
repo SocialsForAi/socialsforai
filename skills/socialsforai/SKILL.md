@@ -49,7 +49,7 @@ If the account you need is missing:
   # MCP:  create_connect_link, then wait_for_connection
   ```
   The owner approves on the network's own screen. You never see a password. `external_ref` is your label for whose account it is (a client or user id); filter by it later.
-- **Bluesky, Mastodon, Telegram, Discord, Slack, Nostr:** if the owner gives you credentials, connect directly: `socials connect-account --platform bluesky --credentials '{"identifier":"name.bsky.social","app_password":"..."}'` (MCP `connect_account`, HTTP `POST /v1/accounts`). Bluesky takes an app password, never the main password. Mastodon takes `{instance, access_token}`; Telegram `{bot_token, chat_id}`; Discord `{webhook_url}` and Slack `{webhook_url}` (a channel's webhook); Nostr `{nsec, relays?}`. A Nostr private key is the whole account: have the owner paste it into a connect link rather than give it to you.
+- **Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, dev.to, WordPress, Ghost, Microsoft Teams, Google Chat:** if the owner gives you credentials, connect directly: `socials connect-account --platform bluesky --credentials '{"identifier":"name.bsky.social","app_password":"..."}'` (MCP `connect_account`, HTTP `POST /v1/accounts`). Bluesky takes an app password, never the main password. Mastodon takes `{instance, access_token}`; Telegram `{bot_token, chat_id}`; Discord `{webhook_url}` and Slack `{webhook_url}` (a channel's webhook); Nostr `{nsec, relays?}`. A Nostr private key is the whole account: have the owner paste it into a connect link rather than give it to you.
 - **To test without a real network:** connect a sandbox account with `{"platform": "sandbox", "credentials": {}}`. Nothing is posted anywhere.
 
 An account with `status: "needs_reauth"` needs a new connect link for that network.
@@ -156,3 +156,10 @@ Common codes: `media_unreachable` / `media_not_a_file` (use a direct link to the
 - Do not ask for or store a user's main password for any network.
 - Do not put the API key in posts, commits, issues or chat messages.
 - Do not delete posts or disconnect accounts without confirmation.
+
+## Google Business Profile (platform google_business)
+
+- Posts are updates on the business's Google listing: `create_post` with the account.
+- Reviews: `list_reviews` (rating, text, the owner's reply, how many are unanswered), then `reply_to_review`. Show the person each reply first; for health, legal or financial businesses never confirm the reviewer was a client.
+- Profile: `get_business_profile`, then `update_business_profile` for the description, website, hours, special hours or additional categories. The change waits for a person by default: give them `approval_url`, then check `get_profile_edit`. Name, address, phone and the primary category can't be changed.
+

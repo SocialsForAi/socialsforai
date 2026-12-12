@@ -1,6 +1,6 @@
 {
   "name": "@socialsforai/ai-sdk",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "SocialsForAI tools for the Vercel AI SDK: let a model publish, schedule and measure posts on X, LinkedIn, Bluesky, Mastodon, Telegram, Discord and more.",
   "type": "module",
   "main": "./src/index.js",

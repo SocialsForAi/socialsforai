@@ -8,7 +8,7 @@
  */
 
 export const DEFAULT_BASE_URL = "https://socialsforai.com";
-export const VERSION = "0.2.1";
+export const VERSION = "0.3.0";
 
 /** An error the API returned. `code` is stable; `fix` says what to do; `issues` lists failed checks. */
 export class SocialsError extends Error {
@@ -30,6 +30,13 @@ function randomKey() {
   const c = globalThis.crypto;
   if (c?.randomUUID) return c.randomUUID();
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+}
+
+/** Web Crypto's subtle API: global in browsers, edge runtimes and Node 19+; node:crypto's webcrypto on Node 18. */
+async function webCrypto() {
+  if (globalThis.crypto?.subtle) return globalThis.crypto.subtle;
+  const { webcrypto } = await import("node:crypto");
+  return webcrypto.subtle;
 }
 
 function query(params) {
@@ -85,9 +92,21 @@ export class SocialsForAI {
     this.accounts = {
       list: async (params) => (await r("GET", `/v1/accounts${query(params)}`)).data,
       get: (id) => r("GET", `/v1/accounts/${encodeURIComponent(id)}`),
-      /** Connect Bluesky, Mastodon or Telegram with credentials the owner gave you. */
+      /** Connect a network that takes credentials (Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, dev.to, WordPress, Ghost, Teams, Google Chat). */
       connect: (body) => r("POST", "/v1/accounts", { body }),
       disconnect: (id) => r("DELETE", `/v1/accounts/${encodeURIComponent(id)}`),
+      /** Google Business Profile: the location's reviews, with the owner's replies and how many are unanswered. */
+      reviews: (id) => r("GET", `/v1/accounts/${encodeURIComponent(id)}/reviews`),
+      /** Google Business Profile: post or replace the public reply to one review. */
+      replyToReview: (id, reviewId, text) => r("POST", `/v1/accounts/${encodeURIComponent(id)}/reviews/${encodeURIComponent(reviewId)}/reply`, { body: { text } }),
+      deleteReviewReply: (id, reviewId) => r("DELETE", `/v1/accounts/${encodeURIComponent(id)}/reviews/${encodeURIComponent(reviewId)}/reply`),
+      /** Google Business Profile: the profile's fields, plus edits waiting for approval. */
+      profile: (id) => r("GET", `/v1/accounts/${encodeURIComponent(id)}/profile`),
+      /** Google Business Profile: propose a change. Held for approval unless approval: "none"; dry_run: true validates only. */
+      updateProfile: (id, body) => r("PATCH", `/v1/accounts/${encodeURIComponent(id)}/profile`, { body }),
+    };
+    this.profileEdits = {
+      get: (id) => r("GET", `/v1/profile-edits/${encodeURIComponent(id)}`),
     };
 
     this.connectLinks = {
@@ -252,9 +271,10 @@ export async function verifyWebhook(secret, header, rawBody, { toleranceSeconds 
   if (!parts.v1 || !Number.isFinite(t)) return false;
   if (Math.abs(now / 1000 - t) > toleranceSeconds) return false;
   const enc = new TextEncoder();
-  const key = await globalThis.crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const subtle = await webCrypto();
+  const key = await subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const body = typeof rawBody === "string" ? rawBody : new TextDecoder().decode(rawBody);
-  const mac = new Uint8Array(await globalThis.crypto.subtle.sign("HMAC", key, enc.encode(`${t}.${body}`)));
+  const mac = new Uint8Array(await subtle.sign("HMAC", key, enc.encode(`${t}.${body}`)));
   const expected = Array.from(mac, (b) => b.toString(16).padStart(2, "0")).join("");
   if (expected.length !== parts.v1.length) return false;
   let diff = 0;
