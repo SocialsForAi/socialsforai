@@ -32,6 +32,13 @@ function randomKey() {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
 }
 
+/** Web Crypto's subtle API: global in browsers, edge runtimes and Node 19+; node:crypto's webcrypto on Node 18. */
+async function webCrypto() {
+  if (globalThis.crypto?.subtle) return globalThis.crypto.subtle;
+  const { webcrypto } = await import("node:crypto");
+  return webcrypto.subtle;
+}
+
 function query(params) {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(params ?? {})) {
@@ -264,9 +271,10 @@ export async function verifyWebhook(secret, header, rawBody, { toleranceSeconds 
   if (!parts.v1 || !Number.isFinite(t)) return false;
   if (Math.abs(now / 1000 - t) > toleranceSeconds) return false;
   const enc = new TextEncoder();
-  const key = await globalThis.crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const subtle = await webCrypto();
+  const key = await subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const body = typeof rawBody === "string" ? rawBody : new TextDecoder().decode(rawBody);
-  const mac = new Uint8Array(await globalThis.crypto.subtle.sign("HMAC", key, enc.encode(`${t}.${body}`)));
+  const mac = new Uint8Array(await subtle.sign("HMAC", key, enc.encode(`${t}.${body}`)));
   const expected = Array.from(mac, (b) => b.toString(16).padStart(2, "0")).join("");
   if (expected.length !== parts.v1.length) return false;
   let diff = 0;
