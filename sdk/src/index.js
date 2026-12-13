@@ -8,7 +8,7 @@
  */
 
 export const DEFAULT_BASE_URL = "https://socialsforai.com";
-export const VERSION = "0.3.0";
+export const VERSION = "0.4.0";
 
 /** An error the API returned. `code` is stable; `fix` says what to do; `issues` lists failed checks. */
 export class SocialsError extends Error {
@@ -95,6 +95,8 @@ export class SocialsForAI {
       /** Connect a network that takes credentials (Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, dev.to, WordPress, Ghost, Teams, Google Chat). */
       connect: (body) => r("POST", "/v1/accounts", { body }),
       disconnect: (id) => r("DELETE", `/v1/accounts/${encodeURIComponent(id)}`),
+      /** Instagram: how the profile grid will look once queued posts go out (upcoming first, then what is there). */
+      grid: (id, { limit } = {}) => r("GET", `/v1/accounts/${encodeURIComponent(id)}/grid${query({ limit })}`),
       /** Google Business Profile: the location's reviews, with the owner's replies and how many are unanswered. */
       reviews: (id) => r("GET", `/v1/accounts/${encodeURIComponent(id)}/reviews`),
       /** Google Business Profile: post or replace the public reply to one review. */
@@ -180,6 +182,26 @@ export class SocialsForAI {
     this.events = {
       /** What happened since `after`, oldest first; keep last_id for the next call. */
       list: ({ after, types, limit, waitSeconds } = {}) => r("GET", `/v1/events${query({ after, types, limit, wait: waitSeconds })}`),
+    };
+
+    this.queue = {
+      /** What a person reviews, in order: needs_you, going_out, went_out. externalRef narrows it to one client. */
+      get: ({ externalRef, days } = {}) => r("GET", `/v1/queue${query({ external_ref: externalRef, days })}`),
+    };
+
+    this.queueLinks = {
+      /** A page a client opens, with no account, to see and act on their queue. Give them the url. */
+      create: (body) => r("POST", "/v1/queue-links", { body }),
+      list: async () => (await r("GET", "/v1/queue-links")).data,
+      /** Turn a link off; its URL stops working at once. */
+      revoke: (id) => r("DELETE", `/v1/queue-links/${encodeURIComponent(id)}`),
+    };
+
+    this.brief = {
+      /** The owner's standing guidance to read before drafting; with externalRef, that client's too. */
+      get: ({ externalRef } = {}) => r("GET", `/v1/brief${query({ external_ref: externalRef })}`),
+      /** Replace the workspace's brief, or one client's with external_ref. An empty text removes it. */
+      set: (body) => r("PATCH", "/v1/brief", { body }),
     };
 
     this.webhooks = {

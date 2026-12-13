@@ -56,7 +56,17 @@ An account with `status: "needs_reauth"` needs a new connect link for that netwo
 
 `socials platforms` (`list_platforms`, `GET /v1/platforms`, no key needed) lists which networks are available right now and their limits. Check it instead of assuming.
 
-## 3. Dry run, then post
+## 3. Read the brief, dry run, then post
+
+Before you draft anything, read the brief: the owner's standing guidance on voice, what to avoid, hashtags and when to ask first.
+
+```bash
+socials brief                    # HTTP: GET /v1/brief             MCP: get_brief
+socials brief --ref client-42    # also that client's brief; `text` joins the two in the order to apply them
+```
+
+`text: null` means none was written: ask the person how they want to sound. When they state a lasting preference (in chat, or in an approval note such as "no exclamation marks"), save it so later posts and other agents follow it: read the brief, add the rule, write the whole text back with `socials brief set --text "..."` (`set_brief`, `PATCH /v1/brief`), and tell the person what you saved.
+
 
 Always validate first. A dry run checks length limits, media counts, duplicates and daily caps for every account and publishes nothing.
 
@@ -107,7 +117,26 @@ socials get post_123 --wait      # HTTP: GET /v1/posts/post_123?wait=45   MCP: w
 - `approval.status: "rejected"`: the post is `canceled`. `approval.note` holds the human's feedback. Revise the text and submit a new post for approval; do not resubmit the same text.
 - Still `pending`: remind the human and wait again. Do not create a second post.
 
-## 5. After posting
+## 5. The queue: what a person reviews, and a page for clients
+
+`socials queue` (`get_queue`, `GET /v1/queue`) returns three lists in review order: `needs_you` (waiting for approval), `going_out` (scheduled, soonest first) and `went_out` (published or failed in the last days), plus `needs_reconnect`. Use it to answer "what's going out this week?" or "what is waiting on me?". Each post says who drafted, edited and approved it: `last_edit.by` is `agent`, `owner` or `client`. `--ref client-42` narrows it to one client.
+
+To let a client see and approve their own posts without an account:
+
+```bash
+socials queue-links create --name "Harbor Coffee" --ref client-42 --access edit
+# MCP: create_queue_link   HTTP: POST /v1/queue-links   ->  {"id": "ql_...", "url": "https://socialsforai.com/queue/..."}
+```
+
+Give the `url` to the person who asked for it. `--access` is `view`, `approve` (approve or reject) or `edit` (also change text and time, cancel, and edit their brief). Always scope it with `--ref` or `--account-ids` so the client sees only their own accounts. Anyone who has the link can use it: tell the person that, and turn it off with `socials queue-links revoke <id>` when it is no longer needed.
+
+What people do in the queue reaches you through `socials events`: `post.updated` (see `last_edit`), `post.approved`, `post.rejected` (read `approval.note`) and `post.canceled`. A person's edit to an approved post stays approved; your own edit to one goes back for approval.
+
+**Instagram grid.** `socials grid <account_id>` (`get_grid`, `GET /v1/accounts/{id}/grid`) returns the profile as it will look once the queue goes out: `tiles`, newest first, with upcoming posts (`state: scheduled` or `needs_approval`) ahead of what is already on the profile, in three columns of 3:4 tiles cropped from the center. Check it before you schedule a run of Instagram posts so neighbors look right together, and when the person asks how their grid will look. To move a post, trade its `scheduled_at` with the neighbor in `swap_later` or `swap_earlier` (`socials edit` both). Stories and Reels with `share_to_feed: false` are not in the grid. The dashboard queue and queue links show the same grid.
+
+In a chat client that supports MCP Apps, `get_queue` also shows the queue as a panel in the conversation. Approving always happens on the post's approval page, by a person; there is no tool for it.
+
+## 6. After posting
 
 - `socials get <post_id>`: status and URL per account.
 - `socials metrics <post_id>`: likes, reposts, replies, views per published copy plus totals, where the network reports them. Reads on X are billed at X's cost, so do not poll metrics in a loop.
@@ -116,7 +145,7 @@ socials get post_123 --wait      # HTTP: GET /v1/posts/post_123?wait=45   MCP: w
 - `socials replies <post_id>` (`list_replies`): what people replied under the post. Answer one with `socials post --accounts acc_1 --reply-to <post_id> --reply-to-comment <reply id> --text "..."`. Show the user your answer first unless they asked you to reply on your own.
 - `socials events --after <last id>` (`list_events`, `GET /v1/events`): what happened since you last looked (posts that failed, approvals, accounts needing reconnection). Keep `last_id` and pass it next time. Use this when you can't receive webhooks.
 
-## 6. Scoped keys for other agents
+## 7. Scoped keys for other agents
 
 Give a sub-agent or an automation its own limited key instead of sharing yours:
 
@@ -129,7 +158,7 @@ socials keys create --name "drafting agent" --scopes posts:write --account-ids a
 - Errors you may meet with a limited key: `insufficient_scope` (the `fix` names the scope needed), `account_not_allowed`, `key_daily_limit_reached`. Tell the user; do not try another key.
 - `socials keys list`, `socials keys revoke <key_id>`. The last active key cannot be revoked.
 
-## 7. Limits and upgrading
+## 8. Limits and upgrading
 
 - `socials usage` shows active accounts this month, posts, the plan and estimated cost. Billing counts accounts that posted in the month, not accounts that are merely connected.
 - Requests are rate limited per workspace per minute (60 on Free, more on paid plans). Responses carry `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`. On `429 rate_limited`, wait the `Retry-After` seconds, then retry with the same idempotency key.

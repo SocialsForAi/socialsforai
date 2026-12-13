@@ -33,6 +33,10 @@ It works the same with `streamText` and the `Agent` class.
 | `get_post_metrics` | Likes, reposts, replies, views |
 | `list_replies` | What people replied under a post, so the model can answer them |
 | `list_events` | What happened since last time: failures, approvals, reconnections |
+| `get_brief` / `set_brief` | The owner's guidance to read before drafting, and saving a lasting preference |
+| `get_queue` | What a person reviews: waiting for approval, scheduled, went out |
+| `get_grid` | How an Instagram profile grid will look once queued posts go out |
+| `create_queue_link` / `list_queue_links` / `revoke_queue_link` | A page a client opens to see and approve their posts (`revoke_queue_link` needs `includeDestructive`) |
 | `delete_post` | Off by default; pass `includeDestructive: true` or name it in `tools` |
 
 Errors come back to the model as `{ error: { code, message, fix } }`, so it can read the fix and act on it. Publishing sends an idempotency key, so a retried call never posts twice.
