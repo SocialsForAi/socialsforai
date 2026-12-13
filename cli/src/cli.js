@@ -67,6 +67,8 @@ Queue and brief
   brief [--ref R]                         The owner's guidance to read before drafting (--ref: one client's too)
   brief set --text "..." [--ref R]        Replace it (--text - reads stdin; an empty text removes it)
   queue [--ref R] [--days N]              What a person reviews: needs_you, going_out, went_out
+  calendar [--month YYYY-MM] [--timezone TZ] [--ref R]
+                                          A month of posts by day: scheduled, and already out
   grid <account_id> [--limit N]           How an Instagram profile grid will look once queued posts go out
   queue-links list
   queue-links create --name N [--ref R | --account-ids a,b] [--access view|approve|edit] [--expires-in SEC]
@@ -391,6 +393,8 @@ const commands = {
   },
 
   queue: (ctx) => ctx.request("GET", "/v1/queue", { query: { external_ref: ctx.flags.ref, days: integer(ctx.flags.days, "days") } }),
+
+  calendar: (ctx) => ctx.request("GET", "/v1/calendar", { query: { month: ctx.flags.month, timezone: ctx.flags.timezone, external_ref: ctx.flags.ref } }),
 
   async grid(ctx, [id]) {
     need(id, "Pass an Instagram account id: socials grid acc_...");

@@ -238,3 +238,10 @@ test("an Instagram account's grid", async () => {
   assert.equal(g.tiles[0].post_id, "post_1");
   assert.deepEqual(seen.at(-1).query, { limit: "6" });
 });
+
+test("a month on the calendar", async () => {
+  routes["GET /v1/calendar"] = () => ({ json: { object: "calendar", timezone: "America/Chicago", posts: [{ id: "post_1" }], days: { "2026-12-14": ["post_1"] }, unscheduled: [] } });
+  const c = await client().calendar.get({ month: "2026-12", timezone: "America/Chicago", externalRef: "harbor" });
+  assert.deepEqual(c.days["2026-12-14"], ["post_1"]);
+  assert.deepEqual(seen.at(-1).query, { month: "2026-12", timezone: "America/Chicago", external_ref: "harbor" });
+});

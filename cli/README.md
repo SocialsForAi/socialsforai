@@ -45,6 +45,7 @@ The key is read from, in order: `--api-key`, `SOCIALSFORAI_API_KEY`, `SOCIALS_AP
 | `events [--after evt_id] [--types a,b] [--wait-seconds N]` | What happened since you last looked |
 | `brief [--ref R]` / `brief set --text "..." [--ref R]` | The owner's guidance to read before drafting; `set` replaces it |
 | `queue [--ref R] [--days N]` | What a person reviews: waiting for approval, scheduled, and what went out |
+| `calendar [--month YYYY-MM] [--timezone TZ] [--ref R]` | A month of posts by day: scheduled, and already out |
 | `grid <account_id> [--limit N]` | How an Instagram profile grid will look once queued posts go out |
 | `queue-links list` / `queue-links create --name N [--ref R] [--access A]` / `queue-links revoke <id>` | A page a client opens, with no account, to see and approve their posts (`A` is view, approve or edit) |
 | `post-many --file posts.json [--dry-run]` | Up to 50 posts in one request |

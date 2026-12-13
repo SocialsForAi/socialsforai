@@ -189,6 +189,11 @@ export class SocialsForAI {
       get: ({ externalRef, days } = {}) => r("GET", `/v1/queue${query({ external_ref: externalRef, days })}`),
     };
 
+    this.calendar = {
+      /** A month of posts by day (month: "YYYY-MM", timezone: IANA), or a range with from and to. */
+      get: ({ month, timezone, from, to, externalRef } = {}) => r("GET", `/v1/calendar${query({ month, timezone, from, to, external_ref: externalRef })}`),
+    };
+
     this.queueLinks = {
       /** A page a client opens, with no account, to see and act on their queue. Give them the url. */
       create: (body) => r("POST", "/v1/queue-links", { body }),

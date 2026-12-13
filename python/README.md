@@ -43,13 +43,13 @@ Any API field works as a keyword on `posts.create`: `media`, `link`, `thread`, `
 | Media | `media.upload` (≤4 MB), `media.upload_file` (any size) |
 | Events | `events.list` (what happened since an event id; for when you can't receive webhooks) |
 | Brief | `brief.get` (the owner's guidance to read before drafting), `brief.set` |
-| Queue | `queue.get` (waiting for approval, scheduled, went out), `accounts.grid` (how an Instagram profile grid will look), `queue_links.create`, `queue_links.list`, `queue_links.revoke` (a page a client opens to see and approve their posts) |
+| Queue | `queue.get` (waiting for approval, scheduled, went out), `calendar.get` (a month of posts by day), `accounts.grid` (how an Instagram profile grid will look), `queue_links.create`, `queue_links.list`, `queue_links.revoke` (a page a client opens to see and approve their posts) |
 | Workspace | `workspaces.create`, `workspace.get`, `workspace.set_owner_email`, `usage()`, `analytics()`, `platforms()`, `health()`, `upgrade_link(plan)` |
 | Admin | `keys.list/create/revoke`, `webhooks.list/create/delete`, `verify_webhook(secret, header, raw_body)` |
 
 ## Agent tools
 
-The same tools work in each framework: `list_accounts`, `list_platforms`, `create_connect_link`, `create_post`, `create_posts`, `get_post`, `list_posts`, `get_post_metrics`, `list_replies`, `list_events`, `get_brief`, `set_brief`, `get_queue`, `get_grid`, `create_queue_link`, `list_queue_links`, `revoke_queue_link` and `delete_post`. `delete_post` and `revoke_queue_link` are off unless you pass `include_destructive=True`. Errors come back to the model as `{"error": {"code", "message", "fix"}}` so it can act on the fix.
+The same tools work in each framework: `list_accounts`, `list_platforms`, `create_connect_link`, `create_post`, `create_posts`, `get_post`, `list_posts`, `get_post_metrics`, `list_replies`, `list_events`, `get_brief`, `set_brief`, `get_queue`, `get_calendar`, `get_grid`, `create_queue_link`, `list_queue_links`, `revoke_queue_link` and `delete_post`. `delete_post` and `revoke_queue_link` are off unless you pass `include_destructive=True`. Errors come back to the model as `{"error": {"code", "message", "fix"}}` so it can act on the fix.
 
 **LangChain / LangGraph** (`pip install "socialsforai[langchain]"`)
 
