@@ -157,3 +157,9 @@ def test_instagram_grid(api):
     api.routes["GET /v1/accounts/acc_ig/grid"] = lambda r: (200, {"object": "grid", "columns": 3, "tiles": [{"state": "scheduled", "post_id": "post_1"}]})
     assert client(api).accounts.grid("acc_ig", limit=6)["tiles"][0]["post_id"] == "post_1"
     assert "get_grid" in {t["name"] for t in TOOLS}
+
+
+def test_calendar(api):
+    api.routes["GET /v1/calendar"] = lambda r: (200, {"object": "calendar", "posts": [{"id": "post_1"}], "days": {"2026-12-14": ["post_1"]}})
+    assert client(api).calendar.get(month="2026-12", timezone="America/Chicago")["days"]["2026-12-14"] == ["post_1"]
+    assert "get_calendar" in {t["name"] for t in TOOLS}

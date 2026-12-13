@@ -191,6 +191,21 @@ export const TOOLS = [
     readOnly: true,
   },
   {
+    name: "get_calendar",
+    description:
+      "A month of posts by day: everything scheduled (waiting for approval or not) and everything that was published or failed. days maps each date in timezone to that day's post ids; posts has the details; unscheduled lists posts waiting for approval with no time yet. Use it to plan a month, to find days with nothing going out, or when the person asks what the month looks like. get_queue is better for what needs attention now.",
+    request: { method: "GET", path: "/v1/calendar", query: ["month", "timezone", "external_ref"] },
+    input: {
+      type: "object",
+      properties: {
+        month: str('The month, "YYYY-MM". Default: the current month.'),
+        timezone: str('IANA zone that decides where days begin, e.g. "America/Chicago". Default UTC. Ask the person for theirs.'),
+        external_ref: str("Only posts whose accounts all carry this external_ref (one client)."),
+      },
+    },
+    readOnly: true,
+  },
+  {
     name: "get_grid",
     description:
       "How an Instagram account's profile grid will look once queued posts go out. tiles run as the profile does, newest first: upcoming posts (state scheduled or needs_approval), then what is already on the profile. Check it before scheduling so neighbors look right together. To move an upcoming post, trade its scheduled_at with the neighbor named in swap_later or swap_earlier (update both posts). Three columns of 3:4 tiles, cropped from the center; stories and Reels kept out of the feed are not in the grid. Other networks answer grid_not_supported.",

@@ -201,6 +201,8 @@ socials queue-links create --name "Harbor Coffee" --ref client-42 --access edit
 
 The client opens the `url` and can approve, reject with a note, change a post's text or time, or cancel it, as far as `--access` (`view`, `approve` or `edit`) allows. They see only the accounts the link is scoped to. Anyone who has the link can use it, and `socials queue-links revoke <id>` turns it off. Each change records who made it, and the agent reads it in `socials events`.
 
+The queue also has a Calendar view there and on queue links: a month of posts by day, where a post is moved by dragging it to another day. Agents read the same month with `socials calendar` (MCP: `get_calendar`).
+
 Instagram accounts also have a Grid view there and on queue links: the profile as it will look once the queue goes out, with upcoming posts ahead of what is already posted, and a button that swaps two posts. Agents read the same tiles with `socials grid <account_id>` (MCP: `get_grid`).
 
 ## The brief

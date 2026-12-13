@@ -240,6 +240,12 @@ class Queue(_Group):
         return self._c.request("GET", "/v1/queue" + _query({"external_ref": external_ref, "days": days}))
 
 
+class Calendar(_Group):
+    def get(self, month: str | None = None, timezone: str | None = None, external_ref: str | None = None, from_: str | None = None, to: str | None = None) -> dict:
+        """A month of posts by day (month "YYYY-MM", timezone an IANA name), or a range of up to 62 days with from_ and to."""
+        return self._c.request("GET", "/v1/calendar" + _query({"month": month, "timezone": timezone, "external_ref": external_ref, "from": from_, "to": to}))
+
+
 class QueueLinks(_Group):
     def create(self, name: str, external_ref: str | None = None, account_ids: list[str] | None = None, access: str | None = None, expires_in: int | None = None) -> dict:
         """A page a client opens, with no account, to see and act on their queue. Give them the url.
@@ -323,6 +329,7 @@ class SocialsForAI:
         self.media = Media(self)
         self.events = Events(self)
         self.queue = Queue(self)
+        self.calendar = Calendar(self)
         self.queue_links = QueueLinks(self)
         self.brief = Brief(self)
         self.webhooks = Webhooks(self)

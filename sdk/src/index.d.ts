@@ -271,6 +271,20 @@ export interface Grid {
   recent_error: { code: string; message: string } | null;
 }
 
+export interface Calendar {
+  object: "calendar";
+  from: string;
+  to: string;
+  timezone: string;
+  /** Scheduled in the range, or published or failed in it; oldest first. */
+  posts: QueuePost[];
+  /** Date (YYYY-MM-DD in timezone) to the ids of that day's posts. */
+  days: Record<string, string[]>;
+  /** Waiting for approval with no time set. */
+  unscheduled: QueuePost[];
+  truncated: boolean;
+}
+
 export interface QueueLink {
   id: string;
   object: "queue_link";
@@ -595,6 +609,11 @@ export declare class SocialsForAI {
   queue: {
     /** What a person reviews: posts waiting for approval, scheduled posts and what went out lately. */
     get(params?: { externalRef?: string; days?: number }): Promise<Queue>;
+  };
+
+  calendar: {
+    /** A month of posts by day, or a range of up to 62 days with from and to. */
+    get(params?: { month?: string; timezone?: string; from?: string; to?: string; externalRef?: string }): Promise<Calendar>;
   };
 
   queueLinks: {

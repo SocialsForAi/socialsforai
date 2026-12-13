@@ -432,3 +432,10 @@ test("grid reads an Instagram account's profile grid", async () => {
   r = await run(["grid"], { env: KEY });
   assert.equal(r.code, 2);
 });
+
+test("calendar asks for a month in a time zone", async () => {
+  routes["GET /v1/calendar"] = () => ({ json: { object: "calendar", posts: [], days: {} } });
+  const r = await run(["calendar", "--month", "2026-12", "--timezone", "America/Chicago", "--ref", "harbor"], { env: KEY });
+  assert.equal(r.code, 0, r.stderr);
+  assert.deepEqual(seen.at(-1).query, { month: "2026-12", timezone: "America/Chicago", external_ref: "harbor" });
+});
