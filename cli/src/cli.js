@@ -67,6 +67,7 @@ Queue and brief
   brief [--ref R]                         The owner's guidance to read before drafting (--ref: one client's too)
   brief set --text "..." [--ref R]        Replace it (--text - reads stdin; an empty text removes it)
   queue [--ref R] [--days N]              What a person reviews: needs_you, going_out, went_out
+  grid <account_id> [--limit N]           How an Instagram profile grid will look once queued posts go out
   queue-links list
   queue-links create --name N [--ref R | --account-ids a,b] [--access view|approve|edit] [--expires-in SEC]
                                           A page a client opens, with no account, to see and approve their posts
@@ -390,6 +391,11 @@ const commands = {
   },
 
   queue: (ctx) => ctx.request("GET", "/v1/queue", { query: { external_ref: ctx.flags.ref, days: integer(ctx.flags.days, "days") } }),
+
+  async grid(ctx, [id]) {
+    need(id, "Pass an Instagram account id: socials grid acc_...");
+    return ctx.request("GET", `/v1/accounts/${encodeURIComponent(id)}/grid`, { query: { limit: integer(ctx.flags.limit, "limit") } });
+  },
 
   async "queue-links"(ctx, [action, id]) {
     if (action === "list" || action === undefined) return ctx.request("GET", "/v1/queue-links");

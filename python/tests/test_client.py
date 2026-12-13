@@ -151,3 +151,9 @@ def test_queue_queue_links_and_brief(api):
     assert client(api).brief.set("No prices.", external_ref="harbor")["text"] == "No prices."
     assert api.seen[-1]["json"] == {"text": "No prices.", "external_ref": "harbor"}
     assert {t["name"] for t in TOOLS} >= {"get_brief", "set_brief", "get_queue", "create_queue_link"}
+
+
+def test_instagram_grid(api):
+    api.routes["GET /v1/accounts/acc_ig/grid"] = lambda r: (200, {"object": "grid", "columns": 3, "tiles": [{"state": "scheduled", "post_id": "post_1"}]})
+    assert client(api).accounts.grid("acc_ig", limit=6)["tiles"][0]["post_id"] == "post_1"
+    assert "get_grid" in {t["name"] for t in TOOLS}

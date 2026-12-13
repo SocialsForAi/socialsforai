@@ -191,6 +191,14 @@ export const TOOLS = [
     readOnly: true,
   },
   {
+    name: "get_grid",
+    description:
+      "How an Instagram account's profile grid will look once queued posts go out. tiles run as the profile does, newest first: upcoming posts (state scheduled or needs_approval), then what is already on the profile. Check it before scheduling so neighbors look right together. To move an upcoming post, trade its scheduled_at with the neighbor named in swap_later or swap_earlier (update both posts). Three columns of 3:4 tiles, cropped from the center; stories and Reels kept out of the feed are not in the grid. Other networks answer grid_not_supported.",
+    request: { method: "GET", path: "/v1/accounts/{account_id}/grid", query: ["limit"] },
+    input: { type: "object", properties: { account_id: str("An Instagram account id (acc_...)."), limit: { type: "integer", minimum: 0, maximum: 30, description: "How many of the profile's existing posts to include. Default 12." } }, required: ["account_id"] },
+    readOnly: true,
+  },
+  {
     name: "create_queue_link",
     description:
       "Make a page a client opens, with no account, to see what is going out on their accounts (with pictures and video) and approve, edit or cancel it. Give the url to the person who asked for it; anyone who has it can use it. Scope it with external_ref or account_ids so they see only their own accounts. What they do arrives in list_events as post.updated, post.approved and post.rejected.",

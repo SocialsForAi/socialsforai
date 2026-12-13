@@ -201,6 +201,8 @@ socials queue-links create --name "Harbor Coffee" --ref client-42 --access edit
 
 The client opens the `url` and can approve, reject with a note, change a post's text or time, or cancel it, as far as `--access` (`view`, `approve` or `edit`) allows. They see only the accounts the link is scoped to. Anyone who has the link can use it, and `socials queue-links revoke <id>` turns it off. Each change records who made it, and the agent reads it in `socials events`.
 
+Instagram accounts also have a Grid view there and on queue links: the profile as it will look once the queue goes out, with upcoming posts ahead of what is already posted, and a button that swaps two posts. Agents read the same tiles with `socials grid <account_id>` (MCP: `get_grid`).
+
 ## The brief
 
 A brief is the owner's standing guidance for agents: the voice, what to avoid, when to ask first. Agents read it before drafting (`socials brief`, MCP: `get_brief`) and save a lasting preference when a person states one (`socials brief set --text "..."`, MCP: `set_brief`). There is one for the workspace and, optionally, one per client (`--ref`).

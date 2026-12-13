@@ -128,7 +128,7 @@ const ok = await verifyWebhook(process.env.SOCIALS_WEBHOOK_SECRET, req.headers["
 | Posts | `posts.create`, `posts.createMany`, `posts.list`, `posts.get`, `posts.update`, `posts.delete`, `posts.metrics`, `posts.replies`, `posts.waitForApproval` |
 | Events | `events.list` (what happened since an event id; for clients that can't receive webhooks) |
 | Brief | `brief.get` (the owner's guidance to read before drafting), `brief.set` |
-| Queue | `queue.get` (waiting for approval, scheduled, went out), `queueLinks.create`, `queueLinks.list`, `queueLinks.revoke` (a page a client opens to see and approve their posts) |
+| Queue | `queue.get` (waiting for approval, scheduled, went out), `accounts.grid` (how an Instagram profile grid will look), `queueLinks.create`, `queueLinks.list`, `queueLinks.revoke` (a page a client opens to see and approve their posts) |
 | Media | `media.upload`, `media.createUpload`, `media.uploadLarge` |
 | Webhooks and keys | `webhooks.list`, `webhooks.create`, `webhooks.delete`, `keys.list`, `keys.create`, `keys.revoke`, `verifyWebhook` |
 | Service | `platforms.list`, `health.get` |

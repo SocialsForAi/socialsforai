@@ -231,3 +231,10 @@ test("queue, queue links and the brief", async () => {
   assert.equal(seen.at(-1).method, "PATCH");
   assert.deepEqual(seen.at(-1).json, { text: "No prices.", external_ref: "harbor" });
 });
+
+test("an Instagram account's grid", async () => {
+  routes["GET /v1/accounts/acc_ig/grid"] = () => ({ json: { object: "grid", columns: 3, aspect: "3 / 4", tiles: [{ state: "scheduled", post_id: "post_1", kind: "image" }] } });
+  const g = await client().accounts.grid("acc_ig", { limit: 6 });
+  assert.equal(g.tiles[0].post_id, "post_1");
+  assert.deepEqual(seen.at(-1).query, { limit: "6" });
+});

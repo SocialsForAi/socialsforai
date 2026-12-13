@@ -103,6 +103,10 @@ class Accounts(_Group):
     def disconnect(self, id: str) -> dict:
         return self._c.request("DELETE", f"/v1/accounts/{_quote(id)}")
 
+    def grid(self, id: str, limit: int | None = None) -> dict:
+        """Instagram: how the profile grid will look once queued posts go out (upcoming first, then what is there)."""
+        return self._c.request("GET", f"/v1/accounts/{_quote(id)}/grid" + _query({"limit": limit}))
+
     # Google Business Profile accounts (platform "google_business")
     def reviews(self, id: str) -> dict:
         """The location's reviews with the owner's replies, the average rating and how many are unanswered."""

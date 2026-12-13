@@ -132,6 +132,8 @@ Give the `url` to the person who asked for it. `--access` is `view`, `approve` (
 
 What people do in the queue reaches you through `socials events`: `post.updated` (see `last_edit`), `post.approved`, `post.rejected` (read `approval.note`) and `post.canceled`. A person's edit to an approved post stays approved; your own edit to one goes back for approval.
 
+**Instagram grid.** `socials grid <account_id>` (`get_grid`, `GET /v1/accounts/{id}/grid`) returns the profile as it will look once the queue goes out: `tiles`, newest first, with upcoming posts (`state: scheduled` or `needs_approval`) ahead of what is already on the profile, in three columns of 3:4 tiles cropped from the center. Check it before you schedule a run of Instagram posts so neighbors look right together, and when the person asks how their grid will look. To move a post, trade its `scheduled_at` with the neighbor in `swap_later` or `swap_earlier` (`socials edit` both). Stories and Reels with `share_to_feed: false` are not in the grid. The dashboard queue and queue links show the same grid.
+
 In a chat client that supports MCP Apps, `get_queue` also shows the queue as a panel in the conversation. Approving always happens on the post's approval page, by a person; there is no tool for it.
 
 ## 6. After posting

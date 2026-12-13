@@ -422,3 +422,13 @@ test("brief, queue and queue links", async () => {
   assert.equal(r.code, 0, r.stderr);
   assert.equal(seen.at(-1).method, "DELETE");
 });
+
+test("grid reads an Instagram account's profile grid", async () => {
+  routes["GET /v1/accounts/acc_ig/grid"] = () => ({ json: { object: "grid", columns: 3, tiles: [] } });
+  let r = await run(["grid", "acc_ig", "--limit", "6"], { env: KEY });
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(seen.at(-1).path, "/v1/accounts/acc_ig/grid");
+  assert.deepEqual(seen.at(-1).query, { limit: "6" });
+  r = await run(["grid"], { env: KEY });
+  assert.equal(r.code, 2);
+});

@@ -238,6 +238,39 @@ export interface Queue {
   dashboard_url: string;
 }
 
+/** One tile of a profile grid: an upcoming post, or one already on the profile. */
+export interface GridTile {
+  state: "scheduled" | "needs_approval" | "published";
+  /** Set for upcoming posts. */
+  post_id: string | null;
+  at: string | null;
+  /** The picture the grid shows: the image, a video's cover or a carousel's first slide. */
+  image: string | null;
+  /** Set when a video has no cover: the grid will show a frame of it. */
+  video: string | null;
+  kind: "image" | "video" | "carousel";
+  format: string | null;
+  text: string;
+  url: string | null;
+  /** The neighbor to trade scheduled_at with to move this post later or earlier; null when it can't move that way. */
+  swap_later: string | null;
+  swap_earlier: string | null;
+}
+
+export interface Grid {
+  object: "grid";
+  account: { id: string; platform: Platform; name: string; external_ref: string | null };
+  columns: number;
+  /** Width / height of a tile as CSS aspect-ratio, e.g. "3 / 4". */
+  aspect: string;
+  /** Newest first, left to right and top to bottom, as the profile shows them. */
+  tiles: GridTile[];
+  upcoming: number;
+  recent_fetched_at: string | null;
+  /** Set when the posts already on the profile couldn't be read just now. */
+  recent_error: { code: string; message: string } | null;
+}
+
 export interface QueueLink {
   id: string;
   object: "queue_link";
@@ -519,6 +552,8 @@ export declare class SocialsForAI {
     deleteReviewReply(id: string, reviewId: string): Promise<ReviewReply>;
     profile(id: string): Promise<BusinessProfile>;
     updateProfile(id: string, body: ProfileChanges & { approval?: "required" | "none"; dry_run?: boolean }): Promise<ProfileEdit | ProfileEditPreview>;
+    /** Instagram: how the profile grid will look once queued posts go out. */
+    grid(id: string, params?: { limit?: number }): Promise<Grid>;
   };
 
   profileEdits: { get(id: string): Promise<ProfileEdit> };

@@ -95,6 +95,8 @@ export class SocialsForAI {
       /** Connect a network that takes credentials (Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, dev.to, WordPress, Ghost, Teams, Google Chat). */
       connect: (body) => r("POST", "/v1/accounts", { body }),
       disconnect: (id) => r("DELETE", `/v1/accounts/${encodeURIComponent(id)}`),
+      /** Instagram: how the profile grid will look once queued posts go out (upcoming first, then what is there). */
+      grid: (id, { limit } = {}) => r("GET", `/v1/accounts/${encodeURIComponent(id)}/grid${query({ limit })}`),
       /** Google Business Profile: the location's reviews, with the owner's replies and how many are unanswered. */
       reviews: (id) => r("GET", `/v1/accounts/${encodeURIComponent(id)}/reviews`),
       /** Google Business Profile: post or replace the public reply to one review. */
