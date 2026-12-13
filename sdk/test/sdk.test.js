@@ -209,3 +209,25 @@ test("Google Business Profile: reviews, replies and profile edits", async () => 
   routes["GET /v1/profile-edits/pe_1"] = () => ({ json: { object: "profile_edit", id: "pe_1", status: "applied" } });
   assert.equal((await client().profileEdits.get("pe_1")).status, "applied");
 });
+
+test("queue, queue links and the brief", async () => {
+  routes["GET /v1/queue"] = () => ({ json: { object: "queue", needs_you: [{ id: "post_1" }], going_out: [], went_out: [], needs_reconnect: [], days: 3 } });
+  const q = await client().queue.get({ externalRef: "harbor", days: 3 });
+  assert.equal(q.needs_you[0].id, "post_1");
+  assert.deepEqual(seen.at(-1).query, { external_ref: "harbor", days: "3" });
+
+  routes["POST /v1/queue-links"] = (r) => ({ status: 201, json: { object: "queue_link", id: "ql_1", url: "https://socialsforai.com/queue/ql_1.sig", ...r.json } });
+  const link = await client().queueLinks.create({ name: "Harbor Coffee", external_ref: "harbor", access: "approve" });
+  assert.equal(link.access, "approve");
+  routes["GET /v1/queue-links"] = () => ({ json: { object: "list", data: [{ id: "ql_1" }] } });
+  assert.equal((await client().queueLinks.list())[0].id, "ql_1");
+  routes["DELETE /v1/queue-links/ql_1"] = () => ({ json: { object: "queue_link", id: "ql_1", revoked_at: "2026-12-13T00:00:00Z" } });
+  assert.ok((await client().queueLinks.revoke("ql_1")).revoked_at);
+
+  routes["GET /v1/brief"] = () => ({ json: { object: "brief", text: "Plain and friendly.", workspace: { text: "Plain and friendly." }, client: null } });
+  assert.equal((await client().brief.get()).text, "Plain and friendly.");
+  routes["PATCH /v1/brief"] = (r) => ({ json: { object: "brief", text: r.json.text } });
+  assert.equal((await client().brief.set({ text: "No prices.", external_ref: "harbor" })).text, "No prices.");
+  assert.equal(seen.at(-1).method, "PATCH");
+  assert.deepEqual(seen.at(-1).json, { text: "No prices.", external_ref: "harbor" });
+});

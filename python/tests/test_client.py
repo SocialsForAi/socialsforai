@@ -132,3 +132,22 @@ def test_google_business_profile_reviews_and_edits(api):
     assert api.seen[-1]["json"] == {"additional_categories": ["Family counselor"], "dry_run": True}
     api.routes["GET /v1/profile-edits/pe_1"] = lambda r: (200, {"object": "profile_edit", "status": "applied"})
     assert client(api).profile_edits.get("pe_1")["status"] == "applied"
+
+
+def test_queue_queue_links_and_brief(api):
+    api.routes["GET /v1/queue"] = lambda r: (200, {"object": "queue", "needs_you": [{"id": "post_1"}], "going_out": [], "went_out": []})
+    assert client(api).queue.get(external_ref="harbor", days=3)["needs_you"][0]["id"] == "post_1"
+    api.routes["POST /v1/queue-links"] = lambda r: (201, {"object": "queue_link", "id": "ql_1", "url": "https://socialsforai.com/queue/ql_1.sig", **r["json"]})
+    link = client(api).queue_links.create("Harbor Coffee", external_ref="harbor", access="approve")
+    assert link["access"] == "approve"
+    assert api.seen[-1]["json"] == {"name": "Harbor Coffee", "external_ref": "harbor", "access": "approve"}
+    api.routes["GET /v1/queue-links"] = lambda r: (200, {"object": "list", "data": [{"id": "ql_1"}]})
+    assert client(api).queue_links.list()[0]["id"] == "ql_1"
+    api.routes["DELETE /v1/queue-links/ql_1"] = lambda r: (200, {"object": "queue_link", "id": "ql_1", "revoked_at": "2026-12-13T00:00:00Z"})
+    assert client(api).queue_links.revoke("ql_1")["revoked_at"]
+    api.routes["GET /v1/brief"] = lambda r: (200, {"object": "brief", "text": "Plain and friendly."})
+    assert client(api).brief.get()["text"] == "Plain and friendly."
+    api.routes["PATCH /v1/brief"] = lambda r: (200, {"object": "brief", "text": r["json"]["text"]})
+    assert client(api).brief.set("No prices.", external_ref="harbor")["text"] == "No prices."
+    assert api.seen[-1]["json"] == {"text": "No prices.", "external_ref": "harbor"}
+    assert {t["name"] for t in TOOLS} >= {"get_brief", "set_brief", "get_queue", "create_queue_link"}

@@ -13,7 +13,7 @@ from urllib import error as urlerror
 from urllib import parse, request
 
 DEFAULT_BASE_URL = "https://socialsforai.com"
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 
 
 class SocialsError(Exception):
@@ -229,6 +229,49 @@ class Events(_Group):
         return self._c.request("GET", "/v1/events" + _query({"after": after, "types": types, "limit": limit, "wait": wait_seconds}))
 
 
+class Queue(_Group):
+    def get(self, external_ref: str | None = None, days: int | None = None) -> dict:
+        """What a person reviews, in order: needs_you (waiting for approval), going_out (scheduled) and went_out.
+        external_ref narrows it to one client."""
+        return self._c.request("GET", "/v1/queue" + _query({"external_ref": external_ref, "days": days}))
+
+
+class QueueLinks(_Group):
+    def create(self, name: str, external_ref: str | None = None, account_ids: list[str] | None = None, access: str | None = None, expires_in: int | None = None) -> dict:
+        """A page a client opens, with no account, to see and act on their queue. Give them the url.
+        access is "view", "approve" or "edit" (the default)."""
+        body: dict[str, Any] = {"name": name}
+        if external_ref:
+            body["external_ref"] = external_ref
+        if account_ids:
+            body["account_ids"] = list(account_ids)
+        if access:
+            body["access"] = access
+        if expires_in:
+            body["expires_in"] = expires_in
+        return self._c.request("POST", "/v1/queue-links", body=body)
+
+    def list(self) -> list[dict]:
+        return self._c.request("GET", "/v1/queue-links")["data"]
+
+    def revoke(self, id: str) -> dict:
+        """Turn a link off; its URL stops working at once."""
+        return self._c.request("DELETE", f"/v1/queue-links/{_quote(id)}")
+
+
+class Brief(_Group):
+    def get(self, external_ref: str | None = None) -> dict:
+        """The owner's standing guidance to read before drafting; with external_ref, that client's too."""
+        return self._c.request("GET", "/v1/brief" + _query({"external_ref": external_ref}))
+
+    def set(self, text: str, external_ref: str | None = None) -> dict:
+        """Replace the workspace's brief, or one client's with external_ref. An empty text removes it."""
+        body: dict[str, Any] = {"text": text}
+        if external_ref:
+            body["external_ref"] = external_ref
+        return self._c.request("PATCH", "/v1/brief", body=body)
+
+
 class Webhooks(_Group):
     def list(self) -> list[dict]:
         return self._c.request("GET", "/v1/webhooks")["data"]
@@ -275,6 +318,9 @@ class SocialsForAI:
         self.posts = Posts(self)
         self.media = Media(self)
         self.events = Events(self)
+        self.queue = Queue(self)
+        self.queue_links = QueueLinks(self)
+        self.brief = Brief(self)
         self.webhooks = Webhooks(self)
         self.keys = Keys(self)
 

@@ -189,6 +189,22 @@ With an agent, after adding the MCP server or the skill:
 
 Add `"approval": "required"` to a post (CLI: `--approval`). Nothing is published; the response carries an `approval.url`. The person opens it, sees the preview for each network, and approves or rejects with a note. The agent waits with `GET /v1/posts/{id}?wait=45` (CLI: `socials get <post_id> --wait`) and reads the note if it was rejected.
 
+## The queue and client links
+
+`GET /v1/queue` (CLI: `socials queue`, MCP: `get_queue`) returns what a person reviews, in order: posts waiting for approval, posts scheduled, and what went out lately. The workspace owner sees the same queue in the dashboard, with each post's pictures and video.
+
+To let a client see and approve their own posts without an account, make a queue link:
+
+```bash
+socials queue-links create --name "Harbor Coffee" --ref client-42 --access edit
+```
+
+The client opens the `url` and can approve, reject with a note, change a post's text or time, or cancel it, as far as `--access` (`view`, `approve` or `edit`) allows. They see only the accounts the link is scoped to. Anyone who has the link can use it, and `socials queue-links revoke <id>` turns it off. Each change records who made it, and the agent reads it in `socials events`.
+
+## The brief
+
+A brief is the owner's standing guidance for agents: the voice, what to avoid, when to ask first. Agents read it before drafting (`socials brief`, MCP: `get_brief`) and save a lasting preference when a person states one (`socials brief set --text "..."`, MCP: `set_brief`). There is one for the workspace and, optionally, one per client (`--ref`).
+
 ## Scoped keys
 
 Give an automation a key that can only do what it should:
