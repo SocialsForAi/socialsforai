@@ -163,3 +163,11 @@ def test_calendar(api):
     api.routes["GET /v1/calendar"] = lambda r: (200, {"object": "calendar", "posts": [{"id": "post_1"}], "days": {"2026-12-14": ["post_1"]}})
     assert client(api).calendar.get(month="2026-12", timezone="America/Chicago")["days"]["2026-12-14"] == ["post_1"]
     assert "get_calendar" in {t["name"] for t in TOOLS}
+
+
+def test_account_client_label(api):
+    api.routes["PATCH /v1/accounts/acc_1"] = lambda r: (200, {"object": "account", "id": "acc_1", "external_ref": r["json"]["external_ref"]})
+    assert client(api).accounts.update("acc_1", "harbor")["external_ref"] == "harbor"
+    assert client(api).accounts.update("acc_1", None)["external_ref"] is None
+    assert api.seen[-1]["json"] == {"external_ref": None}
+    assert "update_account" in {t["name"] for t in TOOLS}

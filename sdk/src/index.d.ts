@@ -566,6 +566,8 @@ export declare class SocialsForAI {
     deleteReviewReply(id: string, reviewId: string): Promise<ReviewReply>;
     profile(id: string): Promise<BusinessProfile>;
     updateProfile(id: string, body: ProfileChanges & { approval?: "required" | "none"; dry_run?: boolean }): Promise<ProfileEdit | ProfileEditPreview>;
+    /** Set or clear which client the account belongs to (its external_ref). */
+    update(id: string, body: { external_ref: string | null }): Promise<Account>;
     /** Instagram: how the profile grid will look once queued posts go out. */
     grid(id: string, params?: { limit?: number }): Promise<Grid>;
   };

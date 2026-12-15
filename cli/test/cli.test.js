@@ -439,3 +439,15 @@ test("calendar asks for a month in a time zone", async () => {
   assert.equal(r.code, 0, r.stderr);
   assert.deepEqual(seen.at(-1).query, { month: "2026-12", timezone: "America/Chicago", external_ref: "harbor" });
 });
+
+test("tag sets and clears an account's client label", async () => {
+  routes["PATCH /v1/accounts/acc_1"] = () => ({ json: { object: "account", id: "acc_1" } });
+  let r = await run(["tag", "acc_1", "--ref", "harbor"], { env: KEY });
+  assert.equal(r.code, 0, r.stderr);
+  assert.deepEqual(JSON.parse(seen.at(-1).body), { external_ref: "harbor" });
+  r = await run(["tag", "acc_1", "--clear"], { env: KEY });
+  assert.equal(r.code, 0, r.stderr);
+  assert.deepEqual(JSON.parse(seen.at(-1).body), { external_ref: null });
+  r = await run(["tag", "acc_1"], { env: KEY });
+  assert.equal(r.code, 2);
+});

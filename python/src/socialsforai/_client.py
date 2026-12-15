@@ -100,6 +100,10 @@ class Accounts(_Group):
             body["external_ref"] = external_ref
         return self._c.request("POST", "/v1/accounts", body=body)
 
+    def update(self, id: str, external_ref: str | None) -> dict:
+        """Set which client the account belongs to (its external_ref), or clear it with None."""
+        return self._c.request("PATCH", f"/v1/accounts/{_quote(id)}", body={"external_ref": external_ref})
+
     def disconnect(self, id: str) -> dict:
         return self._c.request("DELETE", f"/v1/accounts/{_quote(id)}")
 
