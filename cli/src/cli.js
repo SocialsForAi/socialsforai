@@ -38,6 +38,7 @@ Setup
 
 Accounts
   accounts [--platform P] [--ref R] [--status S]
+  tag <account_id> --ref R | --clear       Set or clear which client an account belongs to
   connect [--platforms x,linkedin] [--ref R] [--redirect-url U] [--expires-in SEC] [--wait] [--until all|any]
                                           Create a link the account owner opens to connect accounts
   connect-account --platform P --credentials '{...}' [--ref R]
@@ -238,6 +239,12 @@ const commands = {
 
   accounts: (ctx) =>
     ctx.request("GET", "/v1/accounts", { query: { platform: ctx.flags.platform, external_ref: ctx.flags.ref, status: ctx.flags.status } }),
+
+  async tag(ctx, [id]) {
+    need(id, "Pass the account id: socials tag acc_... --ref client-42");
+    if (!ctx.flags.clear && !ctx.flags.ref) throw new UsageError("Pass --ref <label> to set the client, or --clear to remove it.");
+    return ctx.request("PATCH", `/v1/accounts/${encodeURIComponent(id)}`, { body: { external_ref: ctx.flags.clear ? null : String(ctx.flags.ref) } });
+  },
 
   async connect(ctx) {
     const body = {};

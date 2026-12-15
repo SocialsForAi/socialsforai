@@ -43,6 +43,7 @@ The key is read from, in order: `--api-key`, `SOCIALSFORAI_API_KEY`, `SOCIALS_AP
 | `metrics <post_id>` | Engagement per published copy, plus totals |
 | `replies <post_id>` | What people replied under each published copy |
 | `events [--after evt_id] [--types a,b] [--wait-seconds N]` | What happened since you last looked |
+| `tag <account_id> --ref R` / `tag <account_id> --clear` | Set or clear which client an account belongs to |
 | `brief [--ref R]` / `brief set --text "..." [--ref R]` | The owner's guidance to read before drafting; `set` replaces it |
 | `queue [--ref R] [--days N]` | What a person reviews: waiting for approval, scheduled, and what went out |
 | `calendar [--month YYYY-MM] [--timezone TZ] [--ref R]` | A month of posts by day: scheduled, and already out |

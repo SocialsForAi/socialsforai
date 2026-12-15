@@ -794,6 +794,37 @@
       "readOnly": true
     },
     {
+      "name": "update_account",
+      "description": "Set or clear an account's external_ref: your label for which client or end user it belongs to. Accounts that share one are a client: queue links, the calendar, briefs and list_accounts group by it. Use it to group accounts that were connected without a label, or to move one to another client. null removes the label.",
+      "request": {
+        "method": "PATCH",
+        "path": "/v1/accounts/{id}",
+        "body": [
+          "external_ref"
+        ]
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The account id (acc_...)."
+          },
+          "external_ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The client label, or null to clear it."
+          }
+        },
+        "required": [
+          "id",
+          "external_ref"
+        ]
+      }
+    },
+    {
       "name": "get_brief",
       "description": "Read this before you draft posts: the owner's standing guidance (the voice, what to avoid, hashtags, when to ask for approval) for the workspace and, with external_ref, for one client. text joins the two in the order to apply them; null means none was written, so ask the person how they want to sound.",
       "request": {

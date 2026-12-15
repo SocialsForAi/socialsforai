@@ -245,3 +245,11 @@ test("a month on the calendar", async () => {
   assert.deepEqual(c.days["2026-12-14"], ["post_1"]);
   assert.deepEqual(seen.at(-1).query, { month: "2026-12", timezone: "America/Chicago", external_ref: "harbor" });
 });
+
+test("an account's client label can be set and cleared", async () => {
+  routes["PATCH /v1/accounts/acc_1"] = (r) => ({ json: { object: "account", id: "acc_1", external_ref: r.json.external_ref } });
+  assert.equal((await client().accounts.update("acc_1", { external_ref: "harbor" })).external_ref, "harbor");
+  assert.equal(seen.at(-1).method, "PATCH");
+  assert.equal((await client().accounts.update("acc_1", { external_ref: null })).external_ref, null);
+  assert.deepEqual(seen.at(-1).json, { external_ref: null });
+});

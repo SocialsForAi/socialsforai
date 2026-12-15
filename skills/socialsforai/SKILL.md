@@ -54,6 +54,8 @@ If the account you need is missing:
 
 An account with `status: "needs_reauth"` needs a new connect link for that network.
 
+To group accounts into a client after they are connected, set the label: `socials tag acc_123 --ref client-42` (MCP `update_account`, HTTP `PATCH /v1/accounts/{id}` with `{"external_ref": "client-42"}`; `--clear` or `null` removes it). Queue links, the calendar and briefs group accounts by this label.
+
 `socials platforms` (`list_platforms`, `GET /v1/platforms`, no key needed) lists which networks are available right now and their limits. Check it instead of assuming.
 
 ## 3. Read the brief, dry run, then post
