@@ -1,6 +1,6 @@
 ---
 name: socialsforai
-description: Publish, schedule, delete and measure social media posts through SocialsForAI (X, LinkedIn, Bluesky, Mastodon, Telegram, Discord, Slack, Nostr and more) from an agent. Use when the user asks to post or schedule something on social media, plan a content calendar, connect a social account, get a post approved before it goes out, check how a post performed, answer replies to their posts, or set up SocialsForAI. Works through the SocialsForAI MCP server, the `socials` CLI, or plain HTTP.
+description: Publish, schedule, delete and measure social media posts through SocialsForAI (X, LinkedIn, Instagram, Facebook, Threads, Bluesky, Mastodon, Telegram, Discord, Slack, Nostr and more) from an agent. Use when the user asks to post or schedule something on social media, plan a content calendar, connect a social account, get a post approved before it goes out, check how a post performed, answer replies to their posts, or set up SocialsForAI. Works through the SocialsForAI MCP server, the `socials` CLI, or plain HTTP.
 license: MIT
 ---
 
