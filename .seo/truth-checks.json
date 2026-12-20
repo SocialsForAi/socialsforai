@@ -33,19 +33,6 @@
     "must_not_match": []
   },
   {
-    "claim": "Instagram is NOT live (in review only)",
-    "paths": [
-      "skills/socialsforai/SKILL.md",
-      "README.md"
-    ],
-    "must_match": [],
-    "must_not_match": [
-      "[Ii]nstagram.*live",
-      "[Ii]nstagram.*supported",
-      "supported.*[Ii]nstagram"
-    ]
-  },
-  {
     "claim": "YouTube is NOT live (in review only)",
     "paths": [
       "skills/socialsforai/SKILL.md",
@@ -127,6 +114,19 @@
       "\\$10/mo for 10",
       "\\$10 for 10",
       "\\$10 a month for 10"
+    ]
+  },
+  {
+    "claim": "TikTok is NOT live (in review only)",
+    "paths": [
+      "skills/socialsforai/SKILL.md",
+      "README.md"
+    ],
+    "must_match": [],
+    "must_not_match": [
+      "[Tt]ik[Tt]ok.*live",
+      "[Tt]ik[Tt]ok.*supported",
+      "supported.*[Tt]ik[Tt]ok"
     ]
   }
 ]
