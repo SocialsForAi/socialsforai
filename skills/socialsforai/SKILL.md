@@ -33,7 +33,7 @@ npx @socialsforai/cli signup --name "My agent" --email owner@example.com
 
 - The key is shown once. The CLI saves it to `~/.config/socialsforai/config.json`; over HTTP, store it yourself. Never print it into a post, a commit or a log.
 - Ask the user for their email and pass it. It lets them sign in at https://socialsforai.com/login to manage keys and billing, and recover access. If you signed up without one, attach it later with `PATCH /v1/workspace {"email":"..."}`.
-- New workspaces are on the Free plan (3 active accounts, 100 posts a month).
+- New workspaces are on the Free plan (3 active accounts, 100 posts a month). A plan belongs to the workspace owner (the owner email) and covers every workspace they own, so limits and active accounts add up across them.
 
 ## 2. Connect accounts (a human approves)
 
