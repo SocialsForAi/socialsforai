@@ -1,0 +1,112 @@
+name: Publish packages
+
+# Run by hand (Actions tab, or `gh workflow run publish-packages.yml`) after a version bump is merged to main.
+# Each package is published only if its version isn't on npm or PyPI yet, and only after its tests pass.
+#
+# No tokens: npm and PyPI accept this workflow through trusted publishing (GitHub Actions OIDC).
+# Register it once on each site with: owner SocialsForAi, repository socialsforai,
+# workflow publish-packages.yml, environment release.
+#   PyPI: pypi.org → socialsforai → Manage → Publishing
+#   npm:  npmjs.com → each of @socialsforai/cli, sdk, ai-sdk → Settings → Trusted publisher
+# The `release` environment can require an approval in GitHub (Settings → Environments → release)
+# so nothing publishes without a person saying yes.
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: Which packages to publish (each is skipped if its version is already published)
+        type: choice
+        default: all
+        options: [all, cli, sdk, ai-sdk, python]
+
+permissions:
+  contents: read
+
+jobs:
+  npm:
+    if: inputs.packages == 'all' || inputs.packages == 'cli' || inputs.packages == 'sdk' || inputs.packages == 'ai-sdk'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # trusted publishing (and provenance)
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        package: [cli, sdk, ai-sdk]
+    defaults:
+      run:
+        working-directory: ${{ matrix.package }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          # Trusted publishing needs npm 11.5.1 or later, which Node 24 ships with.
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Is this version already published?
+        id: check
+        run: |
+          set -euo pipefail
+          if [ "${{ inputs.packages }}" != "all" ] && [ "${{ inputs.packages }}" != "${{ matrix.package }}" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"; echo "Not selected."; exit 0
+          fi
+          name=$(node -p "require('./package.json').name")
+          version=$(node -p "require('./package.json').version")
+          if npm view "$name@$version" version >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"; echo "$name@$version is already on npm."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"; echo "Will publish $name@$version."
+          fi
+
+      - name: Test
+        if: steps.check.outputs.skip == 'false'
+        run: npm test
+
+      - name: Publish
+        if: steps.check.outputs.skip == 'false'
+        run: npm publish --access public
+
+  python:
+    if: inputs.packages == 'all' || inputs.packages == 'python'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # trusted publishing
+    defaults:
+      run:
+        working-directory: python
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+
+      - name: Is this version already published?
+        id: check
+        run: |
+          set -euo pipefail
+          version=$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)
+          if curl --fail --silent --output /dev/null "https://pypi.org/pypi/socialsforai/$version/json"; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"; echo "socialsforai $version is already on PyPI."
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"; echo "Will publish socialsforai $version."
+          fi
+
+      - name: Test
+        if: steps.check.outputs.skip == 'false'
+        # The client's own tests; the LangChain/CrewAI integration tests need those extras installed.
+        run: PYTHONPATH=src uv run --no-project --with pytest python -m pytest -q tests/test_client.py
+
+      - name: Build
+        if: steps.check.outputs.skip == 'false'
+        run: uv build
+
+      - name: Publish
+        if: steps.check.outputs.skip == 'false'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: python/dist/
