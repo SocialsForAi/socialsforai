@@ -24,7 +24,7 @@ _Re-derive whenever pricing, plans, integrations, or network support changes._
 | API key shown once | yes — shown once at signup | skills/socialsforai/SKILL.md §1 | 2026-11-18 |
 | Agent can self-register | yes — POST /v1/workspaces, no auth | skills/socialsforai/SKILL.md §1 | 2026-11-18 |
 | Networks: total on roadmap | 16 | homepage "8 of 16 networks live" (2026-11-19); the homepage no longer states the count | 2026-11-19 |
-| Networks: currently live count | 9 (the eight below plus DEV / dev.to) | GET /v1/platforms; socialsforai.com/llms.txt "Live now"; homepage "live today" | 2026-11-30 |
+| Networks: currently live count | 19: X, Bluesky, LinkedIn, Mastodon, Telegram, Threads, Facebook Pages, Instagram, Discord, Slack, Nostr, Google Business Profile, dev.to, WordPress, Ghost, Tumblr, Lemmy, Microsoft Teams, Google Chat | GET /v1/platforms; homepage "live today" | 2026-12-20 |
 | Networks: DEV (dev.to) | live (articles; platform id devto) | GET /v1/platforms available:true; llms.txt | 2026-11-30 |
 | Networks: X (Twitter) | live | SKILL.md §2; homepage network table | 2026-11-19 |
 | Networks: LinkedIn | live | SKILL.md §2; homepage network table | 2026-11-19 |
@@ -34,9 +34,9 @@ _Re-derive whenever pricing, plans, integrations, or network support changes._
 | Networks: Discord | live (webhook) | SKILL.md §2; homepage network table | 2026-11-19 |
 | Networks: Slack | live (webhook) | SKILL.md §2; homepage network table | 2026-11-19 |
 | Networks: Nostr | live | SKILL.md §2; homepage example workspace | 2026-11-19 |
-| Networks: Instagram | in review — not yet live | homepage network table ("In review") | 2026-11-19 |
-| Networks: Threads | in review — not yet live | homepage network table ("In review") | 2026-11-19 |
-| Networks: Facebook | in review — not yet live | homepage network table ("In review") | 2026-11-19 |
+| Networks: Instagram | live (Meta App Review approved 2026-12-20; posting only, comments/metrics/delete still in review) | GET /v1/platforms available:true, in_review:false | 2026-12-20 |
+| Networks: Threads | live (Meta App Review approved 2026-12-20; posting only, comments/metrics/delete still in review) | GET /v1/platforms available:true, in_review:false | 2026-12-20 |
+| Networks: Facebook | live (Meta App Review approved 2026-12-20; posting only, comments/metrics/delete still in review) | GET /v1/platforms available:true, in_review:false | 2026-12-20 |
 | Networks: TikTok | in review — not yet live | homepage network table ("In review") | 2026-11-19 |
 | Networks: YouTube | in review — not yet live | homepage network table ("In review") | 2026-11-19 |
 | Networks: Pinterest | coming soon | homepage network table ("Coming soon") | 2026-11-19 |
@@ -90,8 +90,8 @@ Claims where being wrong is a revenue or trust problem:
 | "Agent never sees a password" | Trust / security | Core differentiator. Must remain true as new networks are added. |
 | Free plan limits (3 accounts, 100 posts) | Revenue | Could cause unexpected billing if wrong. Verify against live /v1/workspace on plan changes. |
 | Idempotency guarantee | Correctness | An agent that retries under the belief this holds and gets a duplicate post is a severe bug. Keep this in truth-checks.json. |
-| Instagram / YouTube / TikTok support | Reputation | These are "in review" per the homepage as of 2026-11-19. Do NOT claim they are live. The /instagram-api page on the site may need a disclaimer that the network is in review. |
-| Live network count (9 as of 2026-11-30: X, LinkedIn, Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, DEV) | Reputation | Was 8 until DEV went live. Do not state a count in content without re-checking /v1/platforms. Pinterest: connecting works, posting waits on Pinterest access (llms.txt 2026-11-30); the homepage still says coming soon; call it not live. |
+| YouTube / TikTok support | Reputation | Still in review as of 2026-12-20. Do NOT claim they are live. (Instagram, Facebook and Threads went live 2026-12-20.) |
+| Live network count (19 as of 2026-12-20; see the Networks rows) | Reputation | Was 9 on 2026-11-30. Do not state a count in content without re-checking /v1/platforms. Pinterest: connecting works, posting waits on Pinterest access (llms.txt 2026-11-30); the homepage still says coming soon; call it not live. |
 | Paid plan price (Pro $20/mo for 20 active accounts, then $1 each) | Revenue | Pricing read from socialsforai.com/pricing.md on 2026-12-05 (changed 2026-12-04). Never quote Hobby, Growth, Scale, Pro $29 or Pro $10 — they are retired. Re-verify whenever a plan change is announced. Do not state different prices in content without re-reading the pricing page. |
 | Contact email (lee@socialsforai.com) | Trust | Used in product FAQ and pyproject.toml. Must match across all public content. |
 | MCP Registry ID (io.github.SocialsForAi/socialsforai) | Trust | From server.json and homepage FAQ. Must be quoted exactly when directing users to the MCP Registry. |
