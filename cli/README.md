@@ -43,6 +43,12 @@ The key is read from, in order: `--api-key`, `SOCIALSFORAI_API_KEY`, `SOCIALS_AP
 | `metrics <post_id>` | Engagement per published copy, plus totals |
 | `replies <post_id>` | What people replied under each published copy |
 | `events [--after evt_id] [--types a,b] [--wait-seconds N]` | What happened since you last looked |
+| `tag <account_id> --ref R` / `tag <account_id> --clear` | Set or clear which client an account belongs to |
+| `brief [--ref R]` / `brief set --text "..." [--ref R]` | The owner's guidance to read before drafting; `set` replaces it |
+| `queue [--ref R] [--days N]` | What a person reviews: waiting for approval, scheduled, and what went out |
+| `calendar [--month YYYY-MM] [--timezone TZ] [--ref R]` | A month of posts by day: scheduled, and already out |
+| `grid <account_id> [--limit N]` | How an Instagram profile grid will look once queued posts go out |
+| `queue-links list` / `queue-links create --name N [--ref R] [--access A]` / `queue-links revoke <id>` | A page a client opens, with no account, to see and approve their posts (`A` is view, approve or edit) |
 | `post-many --file posts.json [--dry-run]` | Up to 50 posts in one request |
 | `upload <file> [--content-type]` | Upload an image or video; prints a `url` for `--media` |
 | `keys list` / `keys create` / `keys revoke <key_id>` | API keys. `create` takes `--name`, `--scopes a,b`, `--account-ids a,b`, `--require-approval`, `--daily-post-limit N` |

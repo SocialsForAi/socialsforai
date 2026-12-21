@@ -209,3 +209,47 @@ test("Google Business Profile: reviews, replies and profile edits", async () => 
   routes["GET /v1/profile-edits/pe_1"] = () => ({ json: { object: "profile_edit", id: "pe_1", status: "applied" } });
   assert.equal((await client().profileEdits.get("pe_1")).status, "applied");
 });
+
+test("queue, queue links and the brief", async () => {
+  routes["GET /v1/queue"] = () => ({ json: { object: "queue", needs_you: [{ id: "post_1" }], going_out: [], went_out: [], needs_reconnect: [], days: 3 } });
+  const q = await client().queue.get({ externalRef: "harbor", days: 3 });
+  assert.equal(q.needs_you[0].id, "post_1");
+  assert.deepEqual(seen.at(-1).query, { external_ref: "harbor", days: "3" });
+
+  routes["POST /v1/queue-links"] = (r) => ({ status: 201, json: { object: "queue_link", id: "ql_1", url: "https://socialsforai.com/queue/ql_1.sig", ...r.json } });
+  const link = await client().queueLinks.create({ name: "Harbor Coffee", external_ref: "harbor", access: "approve" });
+  assert.equal(link.access, "approve");
+  routes["GET /v1/queue-links"] = () => ({ json: { object: "list", data: [{ id: "ql_1" }] } });
+  assert.equal((await client().queueLinks.list())[0].id, "ql_1");
+  routes["DELETE /v1/queue-links/ql_1"] = () => ({ json: { object: "queue_link", id: "ql_1", revoked_at: "2026-12-13T00:00:00Z" } });
+  assert.ok((await client().queueLinks.revoke("ql_1")).revoked_at);
+
+  routes["GET /v1/brief"] = () => ({ json: { object: "brief", text: "Plain and friendly.", workspace: { text: "Plain and friendly." }, client: null } });
+  assert.equal((await client().brief.get()).text, "Plain and friendly.");
+  routes["PATCH /v1/brief"] = (r) => ({ json: { object: "brief", text: r.json.text } });
+  assert.equal((await client().brief.set({ text: "No prices.", external_ref: "harbor" })).text, "No prices.");
+  assert.equal(seen.at(-1).method, "PATCH");
+  assert.deepEqual(seen.at(-1).json, { text: "No prices.", external_ref: "harbor" });
+});
+
+test("an Instagram account's grid", async () => {
+  routes["GET /v1/accounts/acc_ig/grid"] = () => ({ json: { object: "grid", columns: 3, aspect: "3 / 4", tiles: [{ state: "scheduled", post_id: "post_1", kind: "image" }] } });
+  const g = await client().accounts.grid("acc_ig", { limit: 6 });
+  assert.equal(g.tiles[0].post_id, "post_1");
+  assert.deepEqual(seen.at(-1).query, { limit: "6" });
+});
+
+test("a month on the calendar", async () => {
+  routes["GET /v1/calendar"] = () => ({ json: { object: "calendar", timezone: "America/Chicago", posts: [{ id: "post_1" }], days: { "2026-12-14": ["post_1"] }, unscheduled: [] } });
+  const c = await client().calendar.get({ month: "2026-12", timezone: "America/Chicago", externalRef: "harbor" });
+  assert.deepEqual(c.days["2026-12-14"], ["post_1"]);
+  assert.deepEqual(seen.at(-1).query, { month: "2026-12", timezone: "America/Chicago", external_ref: "harbor" });
+});
+
+test("an account's client label can be set and cleared", async () => {
+  routes["PATCH /v1/accounts/acc_1"] = (r) => ({ json: { object: "account", id: "acc_1", external_ref: r.json.external_ref } });
+  assert.equal((await client().accounts.update("acc_1", { external_ref: "harbor" })).external_ref, "harbor");
+  assert.equal(seen.at(-1).method, "PATCH");
+  assert.equal((await client().accounts.update("acc_1", { external_ref: null })).external_ref, null);
+  assert.deepEqual(seen.at(-1).json, { external_ref: null });
+});

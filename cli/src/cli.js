@@ -38,6 +38,7 @@ Setup
 
 Accounts
   accounts [--platform P] [--ref R] [--status S]
+  tag <account_id> --ref R | --clear       Set or clear which client an account belongs to
   connect [--platforms x,linkedin] [--ref R] [--redirect-url U] [--expires-in SEC] [--wait] [--until all|any]
                                           Create a link the account owner opens to connect accounts
   connect-account --platform P --credentials '{...}' [--ref R]
@@ -62,6 +63,18 @@ Posts
   events [--after evt_id] [--types a,b] [--limit N] [--wait-seconds SEC]
                                           What happened since you last looked (failed posts, approvals...)
   upload <file> [--content-type T]        Upload an image or video; prints a url for --media
+
+Queue and brief
+  brief [--ref R]                         The owner's guidance to read before drafting (--ref: one client's too)
+  brief set --text "..." [--ref R]        Replace it (--text - reads stdin; an empty text removes it)
+  queue [--ref R] [--days N]              What a person reviews: needs_you, going_out, went_out
+  calendar [--month YYYY-MM] [--timezone TZ] [--ref R]
+                                          A month of posts by day: scheduled, and already out
+  grid <account_id> [--limit N]           How an Instagram profile grid will look once queued posts go out
+  queue-links list
+  queue-links create --name N [--ref R | --account-ids a,b] [--access view|approve|edit] [--expires-in SEC]
+                                          A page a client opens, with no account, to see and approve their posts
+  queue-links revoke <link_id>            Turn a link off
 
 Keys and webhooks
   keys list
@@ -227,6 +240,12 @@ const commands = {
   accounts: (ctx) =>
     ctx.request("GET", "/v1/accounts", { query: { platform: ctx.flags.platform, external_ref: ctx.flags.ref, status: ctx.flags.status } }),
 
+  async tag(ctx, [id]) {
+    need(id, "Pass the account id: socials tag acc_... --ref client-42");
+    if (!ctx.flags.clear && !ctx.flags.ref) throw new UsageError("Pass --ref <label> to set the client, or --clear to remove it.");
+    return ctx.request("PATCH", `/v1/accounts/${encodeURIComponent(id)}`, { body: { external_ref: ctx.flags.clear ? null : String(ctx.flags.ref) } });
+  },
+
   async connect(ctx) {
     const body = {};
     const platforms = list(ctx.flags.platforms);
@@ -368,6 +387,48 @@ const commands = {
       throw new ApiFailure(put.status, { error: { code: "upload_failed", message: `The storage upload answered ${put.status}.`, fix: "Run the upload again to get a fresh upload URL." } });
     }
     return { object: "media", url: upload.url, content_type: contentType, size_bytes: size };
+  },
+
+  async brief(ctx, [action]) {
+    if (action === undefined) return ctx.request("GET", "/v1/brief", { query: { external_ref: ctx.flags.ref } });
+    if (action === "set") {
+      if (ctx.flags.text === undefined) throw new UsageError('Pass --text "..." (or --text - to read stdin). An empty text removes the brief.');
+      const text = ctx.flags.text === "-" ? await readStdin(ctx.io) : String(ctx.flags.text === true ? "" : ctx.flags.text);
+      return ctx.request("PATCH", "/v1/brief", { body: { text, ...(ctx.flags.ref ? { external_ref: ctx.flags.ref } : {}) } });
+    }
+    throw new UsageError('Usage: socials brief [--ref R] | brief set --text "..." [--ref R]');
+  },
+
+  queue: (ctx) => ctx.request("GET", "/v1/queue", { query: { external_ref: ctx.flags.ref, days: integer(ctx.flags.days, "days") } }),
+
+  calendar: (ctx) => ctx.request("GET", "/v1/calendar", { query: { month: ctx.flags.month, timezone: ctx.flags.timezone, external_ref: ctx.flags.ref } }),
+
+  async grid(ctx, [id]) {
+    need(id, "Pass an Instagram account id: socials grid acc_...");
+    return ctx.request("GET", `/v1/accounts/${encodeURIComponent(id)}/grid`, { query: { limit: integer(ctx.flags.limit, "limit") } });
+  },
+
+  async "queue-links"(ctx, [action, id]) {
+    if (action === "list" || action === undefined) return ctx.request("GET", "/v1/queue-links");
+    if (action === "create") {
+      const body = { name: need(ctx.flags.name, 'Pass --name: who the link is for, e.g. --name "Harbor Coffee"') };
+      const accountIds = list(ctx.flags["account-ids"]);
+      if (ctx.flags.ref && accountIds) throw new UsageError("Use --ref or --account-ids, not both.");
+      if (ctx.flags.ref) body.external_ref = ctx.flags.ref;
+      if (accountIds) body.account_ids = accountIds;
+      if (ctx.flags.access !== undefined) {
+        if (!["view", "approve", "edit"].includes(ctx.flags.access)) throw new UsageError("--access must be one of: view, approve, edit");
+        body.access = ctx.flags.access;
+      }
+      const expires = integer(ctx.flags["expires-in"], "expires-in");
+      if (expires !== undefined) body.expires_in = expires;
+      return ctx.request("POST", "/v1/queue-links", { body });
+    }
+    if (action === "revoke") {
+      need(id, "Pass the link id: socials queue-links revoke ql_...");
+      return ctx.request("DELETE", `/v1/queue-links/${encodeURIComponent(id)}`);
+    }
+    throw new UsageError("Usage: socials queue-links list | create --name N [--ref R] [--access A] | revoke <link_id>");
   },
 
   async keys(ctx, [action, id]) {

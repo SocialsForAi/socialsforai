@@ -11,6 +11,7 @@ export const BOOLEAN_FLAGS = new Set([
   "require-approval",
   "force",
   "no-save",
+  "clear",
 ]);
 
 /** Flags that may be given more than once; their values are collected into an array. */
