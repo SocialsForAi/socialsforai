@@ -291,6 +291,9 @@ test("upgrade asks for a checkout link and rejects unknown plans", async () => {
   assert.deepEqual(JSON.parse(seen[0].body), { plan: "pro" });
   assert.equal(JSON.parse(r.stdout).url, "https://checkout.test/x");
   assert.equal((await run(["upgrade", "platinum"], { env: KEY })).code, 2);
+  // --yearly asks for the yearly price; the flag takes no value, so the plan after it is still read.
+  await run(["upgrade", "--yearly", "pro"], { env: KEY });
+  assert.deepEqual(JSON.parse(seen.at(-1).body), { plan: "pro", interval: "year" });
 });
 
 test("mcp-config prints a command or config per client", async () => {

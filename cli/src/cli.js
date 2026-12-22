@@ -6,7 +6,7 @@ import { integer, jsonFlag, list, parseArgs, UsageError } from "./args.js";
 const DEFAULT_BASE_URL = "https://socialsforai.com";
 const MCP_PATH = "/api/mcp";
 const SMALL_UPLOAD_MAX = 4 * 1024 * 1024;
-/** Pro is the only paid plan since 2026-11-24 ($20/mo for 20 active accounts, then $1 each). */
+/** Pro is the only paid plan ($10/mo for 10 active accounts, then $1 each; or $100/yr). */
 const PLANS = ["pro"];
 
 const CONTENT_TYPES = {
@@ -34,7 +34,7 @@ Setup
   platforms                               Networks and their limits (no key needed)
   usage                                   Active accounts, posts, plan and estimated cost this month
   status                                  Service status: API, publisher and each network (no key needed)
-  upgrade [pro]                           Get a checkout link for a human to pay (Pro: $20/mo, 20 accounts, +$1 each)
+  upgrade [pro] [--yearly]                Get a checkout link for a human to pay (Pro: $10/mo, 10 accounts, +$1 each; --yearly $100/yr)
 
 Accounts
   accounts [--platform P] [--ref R] [--status S]
@@ -234,7 +234,7 @@ const commands = {
 
   async upgrade(ctx, [plan = "pro"]) {
     if (!PLANS.includes(plan)) throw new UsageError(`Pro is the only paid plan: socials upgrade pro`);
-    return ctx.request("POST", "/v1/upgrade-links", { body: { plan } });
+    return ctx.request("POST", "/v1/upgrade-links", { body: { plan, ...(ctx.flags.yearly ? { interval: "year" } : {}) } });
   },
 
   accounts: (ctx) =>

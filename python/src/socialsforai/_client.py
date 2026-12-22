@@ -13,7 +13,7 @@ from urllib import error as urlerror
 from urllib import parse, request
 
 DEFAULT_BASE_URL = "https://socialsforai.com"
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 
 
 class SocialsError(Exception):
@@ -352,9 +352,12 @@ class SocialsForAI:
     def health(self) -> dict:
         return self.request("GET", "/v1/health", auth=False, ok_statuses=(503,))
 
-    def upgrade_link(self, plan: str) -> dict:
-        """A payment link for a human: you can't pay, the workspace owner can."""
-        return self.request("POST", "/v1/upgrade-links", body={"plan": plan})
+    def upgrade_link(self, plan: str = "pro", interval: str = "month") -> dict:
+        """A payment link for a human: you can't pay, the workspace owner can. interval "year" pays yearly ($100/yr for Pro)."""
+        body = {"plan": plan}
+        if interval == "year":
+            body["interval"] = "year"
+        return self.request("POST", "/v1/upgrade-links", body=body)
 
     def request(self, method: str, path: str, *, body: Any = None, raw: bytes | None = None, headers: Mapping[str, str] | None = None, auth: bool = True, ok_statuses: tuple[int, ...] = ()) -> Any:
         """Low-level request. Retries 429, 5xx and network errors (honouring Retry-After); never retries other errors."""
