@@ -12,7 +12,7 @@ The CLI (`@socialsforai/cli`), SDK (`@socialsforai/sdk`), AI SDK (`@socialsforai
 Trusted publishing: npm and PyPI accept the workflow itself through GitHub's OIDC token. It is registered once on each site with owner `SocialsForAi`, repository `socialsforai`, workflow `publish-packages.yml`, environment `release`:
 
 - PyPI: pypi.org → `socialsforai` → Manage → Publishing → add a GitHub publisher.
-- npm: npmjs.com → each of the three packages → Settings → Trusted publisher → GitHub Actions.
+- npm: npmjs.com → each of the three packages → Settings → Trusted publisher → GitHub Actions, and under Allowed actions tick **npm publish** (new entries allow only staged publishing, which makes this workflow fail with "403 OIDC permission denied").
 
 The `release` environment (repository Settings → Environments) can require a reviewer, so a run waits for a person to approve it before anything is published.
 

@@ -5,7 +5,8 @@ name: Publish packages
 #
 # No tokens: npm and PyPI accept this workflow through trusted publishing (GitHub Actions OIDC).
 # Register it once on each site with: owner SocialsForAi, repository socialsforai,
-# workflow publish-packages.yml, environment release.
+# workflow publish-packages.yml, environment release, and on npm tick Allowed actions → npm publish
+# (entries created since 2026-09 allow only staged publishing by default).
 #   PyPI: pypi.org → socialsforai → Manage → Publishing
 #   npm:  npmjs.com → each of @socialsforai/cli, sdk, ai-sdk → Settings → Trusted publisher
 # The `release` environment can require an approval in GitHub (Settings → Environments → release)
@@ -42,9 +43,9 @@ jobs:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          # Trusted publishing needs npm 11.5.1 or later, which Node 24 ships with.
+          # Trusted publishing needs npm 11.5.1 or later, which Node 24 ships with. No registry-url:
+          # it writes an .npmrc with an empty token, and npm then skips the trusted (OIDC) sign-in.
           node-version: 24
-          registry-url: https://registry.npmjs.org
 
       - name: Is this version already published?
         id: check
