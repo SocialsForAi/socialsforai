@@ -37,7 +37,7 @@ export type BusinessProfile = {
 };
 
 export type Scope = "posts:read" | "posts:write" | "accounts:read" | "accounts:write" | "admin";
-/** The paid plan on sale: $20/mo for 20 active accounts, then $1 per extra active account. */
+/** The paid plan on sale: $10/mo for 10 active accounts, then $1 per extra active account; or $100/yr (extras still billed monthly). */
 export type Plan = "pro";
 /** Plans no longer sold; workspaces that subscribed before 2026-11-24 may still report one. */
 export type LegacyPlan = "hobby" | "pro_v4" | "growth" | "scale";
@@ -459,7 +459,10 @@ export interface UpgradeLink {
   kind: "checkout" | "portal";
   /** Give this to the workspace owner. */
   url: string;
+  /** How the plan fee is paid: monthly, or yearly ($100/yr for Pro, two months free). */
+  interval?: "month" | "year";
   monthly_price: number;
+  annual_price?: number | null;
   included_active_accounts: number;
   per_extra_active_account?: number | null;
   note: string;
@@ -553,7 +556,7 @@ export declare class SocialsForAI {
   analytics: { get(params?: { days?: number; from?: string; to?: string; account_id?: string; platform?: Platform; timezone?: string; limit?: number }): Promise<Analytics> };
   platforms: { list(): Promise<PlatformInfo[]> };
   health: { get(): Promise<Health> };
-  upgradeLinks: { create(body?: { plan?: Plan }): Promise<UpgradeLink> };
+  upgradeLinks: { create(body?: { plan?: Plan; interval?: "month" | "year" }): Promise<UpgradeLink> };
 
   accounts: {
     list(params?: { platform?: Platform; external_ref?: string; status?: "active" | "needs_reauth" }): Promise<Account[]>;

@@ -10,6 +10,7 @@ export const BOOLEAN_FLAGS = new Set([
   "no-wait",
   "require-approval",
   "force",
+  "yearly",
   "no-save",
   "clear",
 ]);
