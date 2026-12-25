@@ -132,7 +132,7 @@
           },
           "thread": {
             "type": "array",
-            "description": "Follow-up posts, each a reply to the one before (X, Bluesky, Mastodon, Telegram, Nostr).",
+            "description": "Follow-up posts, each a reply to the one before (X, Bluesky, Mastodon, Telegram, Nostr, Threads, Google Chat).",
             "items": {
               "type": "object",
               "properties": {
@@ -292,7 +292,7 @@
                 },
                 "thread": {
                   "type": "array",
-                  "description": "Follow-up posts, each a reply to the one before (X, Bluesky, Mastodon, Telegram, Nostr).",
+                  "description": "Follow-up posts, each a reply to the one before (X, Bluesky, Mastodon, Telegram, Nostr, Threads, Google Chat).",
                   "items": {
                     "type": "object",
                     "properties": {
@@ -561,6 +561,492 @@
         }
       },
       "readOnly": true
+    },
+    {
+      "name": "list_reviews",
+      "description": "Google reviews of a Google Business Profile account (platform google_business): rating, text, author and the owner's reply, plus the average, total and how many are unanswered. Answer one with reply_to_review.",
+      "request": {
+        "method": "GET",
+        "path": "/v1/accounts/{account_id}/reviews"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "A google_business account id (acc_...)."
+          }
+        },
+        "required": [
+          "account_id"
+        ]
+      },
+      "readOnly": true
+    },
+    {
+      "name": "reply_to_review",
+      "description": "Post or replace the business's public reply to one Google review. Show the person the reply first. For health, legal or financial businesses never confirm the reviewer was a client.",
+      "request": {
+        "method": "POST",
+        "path": "/v1/accounts/{account_id}/reviews/{review_id}/reply",
+        "body": [
+          "text"
+        ]
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "A google_business account id."
+          },
+          "review_id": {
+            "type": "string",
+            "description": "The review id from list_reviews."
+          },
+          "text": {
+            "type": "string",
+            "description": "The reply, up to 4,096 characters."
+          }
+        },
+        "required": [
+          "account_id",
+          "review_id",
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "delete_review_reply",
+      "description": "Remove the business's reply from one Google review. The review stays.",
+      "request": {
+        "method": "DELETE",
+        "path": "/v1/accounts/{account_id}/reviews/{review_id}/reply"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "A google_business account id."
+          },
+          "review_id": {
+            "type": "string",
+            "description": "The review id."
+          }
+        },
+        "required": [
+          "account_id",
+          "review_id"
+        ]
+      },
+      "destructive": true
+    },
+    {
+      "name": "get_business_profile",
+      "description": "A Google Business Profile's fields as Google has them: name, description, website, phone, address, categories, hours, special hours, Maps link, and edits waiting for approval.",
+      "request": {
+        "method": "GET",
+        "path": "/v1/accounts/{account_id}/profile"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "A google_business account id."
+          }
+        },
+        "required": [
+          "account_id"
+        ]
+      },
+      "readOnly": true
+    },
+    {
+      "name": "update_business_profile",
+      "description": "Propose a change to a Google Business Profile's description, website, opening hours, special hours or additional categories (not name, address, phone or primary category). By default it waits for a person: give them approval_url, then check get_profile_edit. approval: \"none\" applies it now, only when the person asked. dry_run: true has Google check it without saving.",
+      "request": {
+        "method": "PATCH",
+        "path": "/v1/accounts/{account_id}/profile",
+        "body": "*"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "A google_business account id."
+          },
+          "description": {
+            "type": "string",
+            "description": "The description, up to 750 characters, no links or phone numbers."
+          },
+          "website": {
+            "type": "string",
+            "description": "The website link."
+          },
+          "regular_hours": {
+            "type": "array",
+            "description": "Open hours per day; days left out are closed. Replaces all regular hours.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "day": {
+                  "type": "string",
+                  "enum": [
+                    "monday",
+                    "tuesday",
+                    "wednesday",
+                    "thursday",
+                    "friday",
+                    "saturday",
+                    "sunday"
+                  ]
+                },
+                "open": {
+                  "type": "string",
+                  "description": "\"HH:MM\", 24-hour."
+                },
+                "close": {
+                  "type": "string",
+                  "description": "\"HH:MM\", 24-hour."
+                }
+              },
+              "required": [
+                "day",
+                "open",
+                "close"
+              ]
+            }
+          },
+          "special_hours": {
+            "type": "array",
+            "description": "Holiday or one-off hours, e.g. [{\"date\": \"2026-12-25\", \"closed\": true}]. Replaces all special hours.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "date": {
+                  "type": "string",
+                  "description": "YYYY-MM-DD."
+                },
+                "closed": {
+                  "type": "boolean"
+                },
+                "open": {
+                  "type": "string",
+                  "description": "\"HH:MM\"."
+                },
+                "close": {
+                  "type": "string",
+                  "description": "\"HH:MM\"."
+                }
+              },
+              "required": [
+                "date"
+              ]
+            }
+          },
+          "additional_categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Additional categories by their name on Google, e.g. [\"Family counselor\"] (up to 9). Replaces the current list."
+          },
+          "approval": {
+            "type": "string",
+            "enum": [
+              "required",
+              "none"
+            ],
+            "description": "\"required\" (default) or \"none\"."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "description": "Have Google check the change without saving it."
+          }
+        },
+        "required": [
+          "account_id"
+        ]
+      }
+    },
+    {
+      "name": "get_profile_edit",
+      "description": "Where a proposed Google Business Profile change stands: pending_approval (with approval_url), applied (google_review_pending while Google checks it), rejected (with the person's note) or failed.",
+      "request": {
+        "method": "GET",
+        "path": "/v1/profile-edits/{id}"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The profile edit id (pe_...)."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "readOnly": true
+    },
+    {
+      "name": "update_account",
+      "description": "Set or clear an account's external_ref: your label for which client or end user it belongs to. Accounts that share one are a client: queue links, the calendar, briefs and list_accounts group by it. Use it to group accounts that were connected without a label, or to move one to another client. null removes the label.",
+      "request": {
+        "method": "PATCH",
+        "path": "/v1/accounts/{id}",
+        "body": [
+          "external_ref"
+        ]
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The account id (acc_...)."
+          },
+          "external_ref": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The client label, or null to clear it."
+          }
+        },
+        "required": [
+          "id",
+          "external_ref"
+        ]
+      }
+    },
+    {
+      "name": "get_brief",
+      "description": "Read this before you draft posts: the owner's standing guidance (the voice, what to avoid, hashtags, when to ask for approval) for the workspace and, with external_ref, for one client. text joins the two in the order to apply them; null means none was written, so ask the person how they want to sound.",
+      "request": {
+        "method": "GET",
+        "path": "/v1/brief",
+        "query": [
+          "external_ref"
+        ]
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "external_ref": {
+            "type": "string",
+            "description": "Also return this client's brief (the accounts' external_ref)."
+          }
+        }
+      },
+      "readOnly": true
+    },
+    {
+      "name": "set_brief",
+      "description": "Replace the workspace's brief, or one client's with external_ref. Use it when the person states a lasting preference (for example an approval note that says no exclamation marks), so later posts and other agents follow it. It replaces the whole text: call get_brief first and keep what still holds, then tell the person what you saved. An empty text removes the brief.",
+      "request": {
+        "method": "PATCH",
+        "path": "/v1/brief",
+        "body": [
+          "text",
+          "external_ref"
+        ]
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The whole brief, up to 8,000 characters. Plain text or Markdown."
+          },
+          "external_ref": {
+            "type": "string",
+            "description": "The client this brief is for. Omit for the workspace's own brief."
+          }
+        },
+        "required": [
+          "text"
+        ]
+      }
+    },
+    {
+      "name": "get_queue",
+      "description": "What a person reviews, in review order: needs_you (posts waiting for approval), going_out (scheduled, soonest first) and went_out (published or failed lately), plus needs_reconnect (accounts whose sign-in lapsed). Each post names who drafted, edited and approved it, so a client's change shows in last_edit. Use it to answer \"what's going out this week?\".",
+      "request": {
+        "method": "GET",
+        "path": "/v1/queue",
+        "query": [
+          "external_ref",
+          "days"
+        ]
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "external_ref": {
+            "type": "string",
+            "description": "Only posts whose accounts all carry this external_ref (one client)."
+          },
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 30,
+            "description": "How far back went_out reaches. Default 7."
+          }
+        }
+      },
+      "readOnly": true
+    },
+    {
+      "name": "get_calendar",
+      "description": "A month of posts by day: everything scheduled (waiting for approval or not) and everything that was published or failed. days maps each date in timezone to that day's post ids; posts has the details; unscheduled lists posts waiting for approval with no time yet. Use it to plan a month, to find days with nothing going out, or when the person asks what the month looks like. get_queue is better for what needs attention now.",
+      "request": {
+        "method": "GET",
+        "path": "/v1/calendar",
+        "query": [
+          "month",
+          "timezone",
+          "external_ref"
+        ]
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string",
+            "description": "The month, \"YYYY-MM\". Default: the current month."
+          },
+          "timezone": {
+            "type": "string",
+            "description": "IANA zone that decides where days begin, e.g. \"America/Chicago\". Default UTC. Ask the person for theirs."
+          },
+          "external_ref": {
+            "type": "string",
+            "description": "Only posts whose accounts all carry this external_ref (one client)."
+          }
+        }
+      },
+      "readOnly": true
+    },
+    {
+      "name": "get_grid",
+      "description": "How an Instagram account's profile grid will look once queued posts go out. tiles run as the profile does, newest first: upcoming posts (state scheduled or needs_approval), then what is already on the profile. Check it before scheduling so neighbors look right together. To move an upcoming post, trade its scheduled_at with the neighbor named in swap_later or swap_earlier (update both posts). Three columns of 3:4 tiles, cropped from the center; stories and Reels kept out of the feed are not in the grid. Other networks answer grid_not_supported.",
+      "request": {
+        "method": "GET",
+        "path": "/v1/accounts/{account_id}/grid",
+        "query": [
+          "limit"
+        ]
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "description": "An Instagram account id (acc_...)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 30,
+            "description": "How many of the profile's existing posts to include. Default 12."
+          }
+        },
+        "required": [
+          "account_id"
+        ]
+      },
+      "readOnly": true
+    },
+    {
+      "name": "create_queue_link",
+      "description": "Make a page a client opens, with no account, to see what is going out on their accounts (with pictures and video) and approve, edit or cancel it. Give the url to the person who asked for it; anyone who has it can use it. Scope it with external_ref or account_ids so they see only their own accounts. What they do arrives in list_events as post.updated, post.approved and post.rejected.",
+      "request": {
+        "method": "POST",
+        "path": "/v1/queue-links",
+        "body": [
+          "name",
+          "external_ref",
+          "account_ids",
+          "access",
+          "expires_in"
+        ]
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Who the link is for, shown on the page and next to their edits, e.g. \"Harbor Coffee\"."
+          },
+          "external_ref": {
+            "type": "string",
+            "description": "Show only posts to accounts with this external_ref."
+          },
+          "account_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Show only posts to these accounts. Use this or external_ref; with neither, the link covers every account."
+          },
+          "access": {
+            "type": "string",
+            "enum": [
+              "view",
+              "approve",
+              "edit"
+            ],
+            "description": "view: read only. approve: approve or reject. edit (default): also change text and time, cancel, and edit the client's brief."
+          },
+          "expires_in": {
+            "type": "integer",
+            "minimum": 3600,
+            "description": "Seconds until the link stops working. Omit for a link that works until it is revoked."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "list_queue_links",
+      "description": "Queue links that are still on: who each is for, what it covers, its access, and when it was last opened.",
+      "request": {
+        "method": "GET",
+        "path": "/v1/queue-links"
+      },
+      "input": {
+        "type": "object",
+        "properties": {}
+      },
+      "readOnly": true
+    },
+    {
+      "name": "revoke_queue_link",
+      "description": "Turn a queue link off: its URL stops working at once. Posts are not affected.",
+      "request": {
+        "method": "DELETE",
+        "path": "/v1/queue-links/{id}"
+      },
+      "input": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The queue link id (ql_...)."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "destructive": true
     }
   ]
 }

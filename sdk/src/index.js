@@ -8,7 +8,7 @@
  */
 
 export const DEFAULT_BASE_URL = "https://socialsforai.com";
-export const VERSION = "0.2.1";
+export const VERSION = "0.4.1";
 
 /** An error the API returned. `code` is stable; `fix` says what to do; `issues` lists failed checks. */
 export class SocialsError extends Error {
@@ -30,6 +30,13 @@ function randomKey() {
   const c = globalThis.crypto;
   if (c?.randomUUID) return c.randomUUID();
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}${Math.random().toString(36).slice(2)}`;
+}
+
+/** Web Crypto's subtle API: global in browsers, edge runtimes and Node 19+; node:crypto's webcrypto on Node 18. */
+async function webCrypto() {
+  if (globalThis.crypto?.subtle) return globalThis.crypto.subtle;
+  const { webcrypto } = await import("node:crypto");
+  return webcrypto.subtle;
 }
 
 function query(params) {
@@ -85,9 +92,25 @@ export class SocialsForAI {
     this.accounts = {
       list: async (params) => (await r("GET", `/v1/accounts${query(params)}`)).data,
       get: (id) => r("GET", `/v1/accounts/${encodeURIComponent(id)}`),
-      /** Connect Bluesky, Mastodon or Telegram with credentials the owner gave you. */
+      /** Connect a network that takes credentials (Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, dev.to, WordPress, Ghost, Teams, Google Chat). */
       connect: (body) => r("POST", "/v1/accounts", { body }),
+      /** Set or clear which client the account belongs to: { external_ref: "client_42" } or { external_ref: null }. */
+      update: (id, body) => r("PATCH", `/v1/accounts/${encodeURIComponent(id)}`, { body }),
       disconnect: (id) => r("DELETE", `/v1/accounts/${encodeURIComponent(id)}`),
+      /** Instagram: how the profile grid will look once queued posts go out (upcoming first, then what is there). */
+      grid: (id, { limit } = {}) => r("GET", `/v1/accounts/${encodeURIComponent(id)}/grid${query({ limit })}`),
+      /** Google Business Profile: the location's reviews, with the owner's replies and how many are unanswered. */
+      reviews: (id) => r("GET", `/v1/accounts/${encodeURIComponent(id)}/reviews`),
+      /** Google Business Profile: post or replace the public reply to one review. */
+      replyToReview: (id, reviewId, text) => r("POST", `/v1/accounts/${encodeURIComponent(id)}/reviews/${encodeURIComponent(reviewId)}/reply`, { body: { text } }),
+      deleteReviewReply: (id, reviewId) => r("DELETE", `/v1/accounts/${encodeURIComponent(id)}/reviews/${encodeURIComponent(reviewId)}/reply`),
+      /** Google Business Profile: the profile's fields, plus edits waiting for approval. */
+      profile: (id) => r("GET", `/v1/accounts/${encodeURIComponent(id)}/profile`),
+      /** Google Business Profile: propose a change. Held for approval unless approval: "none"; dry_run: true validates only. */
+      updateProfile: (id, body) => r("PATCH", `/v1/accounts/${encodeURIComponent(id)}/profile`, { body }),
+    };
+    this.profileEdits = {
+      get: (id) => r("GET", `/v1/profile-edits/${encodeURIComponent(id)}`),
     };
 
     this.connectLinks = {
@@ -161,6 +184,31 @@ export class SocialsForAI {
     this.events = {
       /** What happened since `after`, oldest first; keep last_id for the next call. */
       list: ({ after, types, limit, waitSeconds } = {}) => r("GET", `/v1/events${query({ after, types, limit, wait: waitSeconds })}`),
+    };
+
+    this.queue = {
+      /** What a person reviews, in order: needs_you, going_out, went_out. externalRef narrows it to one client. */
+      get: ({ externalRef, days } = {}) => r("GET", `/v1/queue${query({ external_ref: externalRef, days })}`),
+    };
+
+    this.calendar = {
+      /** A month of posts by day (month: "YYYY-MM", timezone: IANA), or a range with from and to. */
+      get: ({ month, timezone, from, to, externalRef } = {}) => r("GET", `/v1/calendar${query({ month, timezone, from, to, external_ref: externalRef })}`),
+    };
+
+    this.queueLinks = {
+      /** A page a client opens, with no account, to see and act on their queue. Give them the url. */
+      create: (body) => r("POST", "/v1/queue-links", { body }),
+      list: async () => (await r("GET", "/v1/queue-links")).data,
+      /** Turn a link off; its URL stops working at once. */
+      revoke: (id) => r("DELETE", `/v1/queue-links/${encodeURIComponent(id)}`),
+    };
+
+    this.brief = {
+      /** The owner's standing guidance to read before drafting; with externalRef, that client's too. */
+      get: ({ externalRef } = {}) => r("GET", `/v1/brief${query({ external_ref: externalRef })}`),
+      /** Replace the workspace's brief, or one client's with external_ref. An empty text removes it. */
+      set: (body) => r("PATCH", "/v1/brief", { body }),
     };
 
     this.webhooks = {
@@ -252,9 +300,10 @@ export async function verifyWebhook(secret, header, rawBody, { toleranceSeconds 
   if (!parts.v1 || !Number.isFinite(t)) return false;
   if (Math.abs(now / 1000 - t) > toleranceSeconds) return false;
   const enc = new TextEncoder();
-  const key = await globalThis.crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const subtle = await webCrypto();
+  const key = await subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const body = typeof rawBody === "string" ? rawBody : new TextDecoder().decode(rawBody);
-  const mac = new Uint8Array(await globalThis.crypto.subtle.sign("HMAC", key, enc.encode(`${t}.${body}`)));
+  const mac = new Uint8Array(await subtle.sign("HMAC", key, enc.encode(`${t}.${body}`)));
   const expected = Array.from(mac, (b) => b.toString(16).padStart(2, "0")).join("");
   if (expected.length !== parts.v1.length) return false;
   let diff = 0;

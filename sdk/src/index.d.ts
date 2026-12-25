@@ -3,9 +3,41 @@
 export declare const DEFAULT_BASE_URL: string;
 export declare const VERSION: string;
 
-export type Platform = "x" | "bluesky" | "linkedin" | "linkedin_page" | "mastodon" | "telegram" | "threads" | "facebook" | "instagram" | "youtube" | "tiktok" | "discord" | "slack" | "nostr" | "reddit" | "sandbox";
+export type Platform = "x" | "bluesky" | "linkedin" | "linkedin_page" | "mastodon" | "telegram" | "threads" | "facebook" | "instagram" | "youtube" | "tiktok" | "discord" | "slack" | "nostr" | "reddit" | "pinterest" | "google_business" | "devto" | "wordpress" | "ghost" | "tumblr" | "lemmy" | "teams" | "google_chat" | "sandbox";
+
+/** Google Business Profile: one review and the owner's reply. */
+export type Review = { id: string; rating: number | null; text: string | null; author: { name: string | null; anonymous: boolean }; created_at: string | null; updated_at: string | null; reply: { text: string; updated_at: string | null } | null };
+export type Reviews = { object: "reviews"; account_id: string; average_rating: number | null; total_reviews: number | null; unanswered: number; reviews: Review[] };
+export type ReviewReply = { object: "review_reply"; account_id: string; review_id: string; text?: string; updated_at?: string | null; deleted?: boolean };
+export type Day = "monday" | "tuesday" | "wednesday" | "thursday" | "friday" | "saturday" | "sunday";
+export type ProfileChanges = {
+  description?: string;
+  website?: string;
+  regular_hours?: { day: Day; open: string; close: string }[];
+  special_hours?: ({ date: string; closed: true } | { date: string; open: string; close: string; closed?: false })[];
+  additional_categories?: string[];
+};
+export type ProfileEdit = { id: string; object: "profile_edit"; account_id: string; status: "pending_approval" | "applying" | "applied" | "rejected" | "failed"; changes: ProfileChanges; approval_url: string | null; google_review_pending: boolean; note: string | null; error: { code: string; message: string; fix?: string } | null; created_at: string; decided_at: string | null };
+export type ProfileEditPreview = { object: "profile_edit_preview"; account_id: string; ok: true; changes: ProfileChanges; before: ProfileChanges; approval: "required" | "none" };
+export type BusinessProfile = {
+  object: "business_profile";
+  account_id: string;
+  title: string | null;
+  description: string | null;
+  website: string | null;
+  phone: string | null;
+  address: string | null;
+  primary_category: string | null;
+  additional_categories: string[];
+  regular_hours: { day: Day; open: string; close: string }[] | null;
+  special_hours: ({ date: string; closed: true } | { date: string; open: string; close: string })[];
+  maps_url: string | null;
+  pending_google_review: boolean;
+  pending_edits: ProfileEdit[];
+};
+
 export type Scope = "posts:read" | "posts:write" | "accounts:read" | "accounts:write" | "admin";
-/** The paid plan on sale: $20/mo for 20 active accounts, then $1 per extra active account. */
+/** The paid plan on sale: $10/mo for 10 active accounts, then $1 per extra active account; or $100/yr (extras still billed monthly). */
 export type Plan = "pro";
 /** Plans no longer sold; workspaces that subscribed before 2026-11-24 may still report one. */
 export type LegacyPlan = "hobby" | "pro_v4" | "growth" | "scale";
@@ -160,12 +192,127 @@ export interface CreatePostInput {
 
 export type UpdatePostInput = Partial<Pick<CreatePostInput, "text" | "media" | "link" | "thread" | "auto_thread" | "poll" | "first_comment" | "platform_options" | "scheduled_at" | "timezone" | "metadata" | "dry_run">>;
 
+/** Who acted on a post or a brief: an agent (an API key, by name), the workspace owner, or a client through a queue link (by the link's name). */
+export interface Actor {
+  by: "agent" | "owner" | "client";
+  name: string | null;
+}
+
 export interface Approval {
   status: "pending" | "approved" | "rejected";
   /** Give this to the person who approves. */
   url: string;
   note: string | null;
   decided_at: string | null;
+  /** Who decided, when the decision came from the queue. */
+  decided_by?: Actor | null;
+}
+
+/** A post as the queue shows it: the post, plus what a reviewer needs. */
+export interface QueuePost extends Post {
+  /** "Reel", "Carousel of 4 images", "Poll"... or null for plain text. */
+  format: string | null;
+  created_by: Actor | null;
+  accounts: { id: string; platform: Platform; name: string; external_ref: string | null; status: string }[];
+  /** Each network's wording, when any differs from the post's text. */
+  versions: { account_id: string; platform: Platform; text: string }[];
+  /** Engagement already read from the networks, summed. Null until metrics have been read. */
+  metrics: { views?: number; likes?: number; replies?: number; reposts?: number } | null;
+  /** When it goes or went out. */
+  at: string;
+  can: { approve: boolean; approve_on_page: boolean; edit: boolean; cancel: boolean; retry: boolean };
+}
+
+export interface Queue {
+  object: "queue";
+  /** Waiting for approval. */
+  needs_you: QueuePost[];
+  /** Scheduled or publishing, soonest first. */
+  going_out: QueuePost[];
+  /** Published, partly published or failed within `days`, newest first. */
+  went_out: QueuePost[];
+  /** Accounts whose sign-in lapsed: posts to them fail until someone reconnects. */
+  needs_reconnect: { id: string; platform: Platform; name: string; external_ref: string | null }[];
+  days: number;
+  /** The owner's page for this queue (needs a dashboard sign-in). */
+  dashboard_url: string;
+}
+
+/** One tile of a profile grid: an upcoming post, or one already on the profile. */
+export interface GridTile {
+  state: "scheduled" | "needs_approval" | "published";
+  /** Set for upcoming posts. */
+  post_id: string | null;
+  at: string | null;
+  /** The picture the grid shows: the image, a video's cover or a carousel's first slide. */
+  image: string | null;
+  /** Set when a video has no cover: the grid will show a frame of it. */
+  video: string | null;
+  kind: "image" | "video" | "carousel";
+  format: string | null;
+  text: string;
+  url: string | null;
+  /** The neighbor to trade scheduled_at with to move this post later or earlier; null when it can't move that way. */
+  swap_later: string | null;
+  swap_earlier: string | null;
+}
+
+export interface Grid {
+  object: "grid";
+  account: { id: string; platform: Platform; name: string; external_ref: string | null };
+  columns: number;
+  /** Width / height of a tile as CSS aspect-ratio, e.g. "3 / 4". */
+  aspect: string;
+  /** Newest first, left to right and top to bottom, as the profile shows them. */
+  tiles: GridTile[];
+  upcoming: number;
+  recent_fetched_at: string | null;
+  /** Set when the posts already on the profile couldn't be read just now. */
+  recent_error: { code: string; message: string } | null;
+}
+
+export interface Calendar {
+  object: "calendar";
+  from: string;
+  to: string;
+  timezone: string;
+  /** Scheduled in the range, or published or failed in it; oldest first. */
+  posts: QueuePost[];
+  /** Date (YYYY-MM-DD in timezone) to the ids of that day's posts. */
+  days: Record<string, string[]>;
+  /** Waiting for approval with no time set. */
+  unscheduled: QueuePost[];
+  truncated: boolean;
+}
+
+export interface QueueLink {
+  id: string;
+  object: "queue_link";
+  /** Give this to the client. Anyone who has it can use it. */
+  url: string;
+  name: string;
+  external_ref: string | null;
+  account_ids: string[] | null;
+  access: "view" | "approve" | "edit";
+  expires_at: string | null;
+  revoked_at: string | null;
+  last_opened_at: string | null;
+  created_at: string;
+}
+
+export interface BriefPart {
+  external_ref: string | null;
+  text: string | null;
+  updated_at: string | null;
+  updated_by: Actor | null;
+}
+
+export interface Brief {
+  object: "brief";
+  /** The workspace's brief and the client's, joined in the order to apply them. Null when none was written. */
+  text: string | null;
+  workspace: BriefPart;
+  client: BriefPart | null;
 }
 
 export interface Target {
@@ -202,6 +349,8 @@ export interface Post {
   /** Only on the response that created a repeat series. */
   series?: { id: string; count: number; posts: { id: string; status: PostStatus; scheduled_at: string }[] };
   approval: Approval | null;
+  /** Who last changed the post's content or time, and when. Null until it is edited. */
+  last_edit?: (Actor & { at: string }) | null;
   platform_options: PlatformOptions;
   scheduled_at: string | null;
   created_at: string;
@@ -274,7 +423,7 @@ export interface PlatformInfo {
   supports_video: boolean;
   video: { max_count: number; max_mb: number; with_images: boolean } | null;
   daily_post_cap: number;
-  features: { threads: boolean; polls: boolean; documents: boolean; first_comment: boolean; delete: boolean; metrics: boolean; read_replies: boolean; link: "card" | "native" | "text" | "none" };
+  features: { threads: boolean; polls: boolean; documents: boolean; first_comment: boolean; delete: boolean; metrics: boolean; read_replies: boolean; reviews?: boolean; profile_editing?: boolean; link: "card" | "native" | "text" | "none" };
 }
 
 export interface Workspace {
@@ -310,7 +459,10 @@ export interface UpgradeLink {
   kind: "checkout" | "portal";
   /** Give this to the workspace owner. */
   url: string;
+  /** How the plan fee is paid: monthly, or yearly ($100/yr for Pro, two months free). */
+  interval?: "month" | "year";
   monthly_price: number;
+  annual_price?: number | null;
   included_active_accounts: number;
   per_extra_active_account?: number | null;
   note: string;
@@ -404,14 +556,26 @@ export declare class SocialsForAI {
   analytics: { get(params?: { days?: number; from?: string; to?: string; account_id?: string; platform?: Platform; timezone?: string; limit?: number }): Promise<Analytics> };
   platforms: { list(): Promise<PlatformInfo[]> };
   health: { get(): Promise<Health> };
-  upgradeLinks: { create(body?: { plan?: Plan }): Promise<UpgradeLink> };
+  upgradeLinks: { create(body?: { plan?: Plan; interval?: "month" | "year" }): Promise<UpgradeLink> };
 
   accounts: {
     list(params?: { platform?: Platform; external_ref?: string; status?: "active" | "needs_reauth" }): Promise<Account[]>;
     get(id: string): Promise<Account>;
-    connect(body: { platform: "bluesky" | "mastodon" | "telegram" | "discord" | "slack" | "nostr" | "sandbox"; credentials: Record<string, string>; external_ref?: string }): Promise<Account>;
+    connect(body: { platform: "bluesky" | "mastodon" | "telegram" | "discord" | "slack" | "nostr" | "devto" | "wordpress" | "ghost" | "teams" | "google_chat" | "sandbox"; credentials: Record<string, string>; external_ref?: string }): Promise<Account>;
     disconnect(id: string): Promise<Account>;
+    /** Google Business Profile accounts only. */
+    reviews(id: string): Promise<Reviews>;
+    replyToReview(id: string, reviewId: string, text: string): Promise<ReviewReply>;
+    deleteReviewReply(id: string, reviewId: string): Promise<ReviewReply>;
+    profile(id: string): Promise<BusinessProfile>;
+    updateProfile(id: string, body: ProfileChanges & { approval?: "required" | "none"; dry_run?: boolean }): Promise<ProfileEdit | ProfileEditPreview>;
+    /** Set or clear which client the account belongs to (its external_ref). */
+    update(id: string, body: { external_ref: string | null }): Promise<Account>;
+    /** Instagram: how the profile grid will look once queued posts go out. */
+    grid(id: string, params?: { limit?: number }): Promise<Grid>;
   };
+
+  profileEdits: { get(id: string): Promise<ProfileEdit> };
 
   connectLinks: {
     create(body?: { platforms?: Platform[]; external_ref?: string; redirect_url?: string; expires_in?: number }): Promise<ConnectLink>;
@@ -445,6 +609,30 @@ export declare class SocialsForAI {
   events: {
     /** What happened since `after` (an event id), oldest first. waitSeconds holds the request until something arrives. */
     list(params?: { after?: string; types?: EventType[]; limit?: number; waitSeconds?: number }): Promise<{ object: "list"; data: Event[]; has_more: boolean; last_id: string | null }>;
+  };
+
+  queue: {
+    /** What a person reviews: posts waiting for approval, scheduled posts and what went out lately. */
+    get(params?: { externalRef?: string; days?: number }): Promise<Queue>;
+  };
+
+  calendar: {
+    /** A month of posts by day, or a range of up to 62 days with from and to. */
+    get(params?: { month?: string; timezone?: string; from?: string; to?: string; externalRef?: string }): Promise<Calendar>;
+  };
+
+  queueLinks: {
+    /** A page a client opens, with no account, to see and act on their queue. */
+    create(body: { name: string; external_ref?: string; account_ids?: string[]; access?: "view" | "approve" | "edit"; expires_in?: number }): Promise<QueueLink>;
+    list(): Promise<QueueLink[]>;
+    revoke(id: string): Promise<QueueLink>;
+  };
+
+  brief: {
+    /** The owner's standing guidance to read before drafting. */
+    get(params?: { externalRef?: string }): Promise<Brief>;
+    /** Replace a brief. An empty text removes it. */
+    set(body: { text: string; external_ref?: string }): Promise<Brief>;
   };
 
   webhooks: {

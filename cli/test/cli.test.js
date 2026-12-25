@@ -291,6 +291,9 @@ test("upgrade asks for a checkout link and rejects unknown plans", async () => {
   assert.deepEqual(JSON.parse(seen[0].body), { plan: "pro" });
   assert.equal(JSON.parse(r.stdout).url, "https://checkout.test/x");
   assert.equal((await run(["upgrade", "platinum"], { env: KEY })).code, 2);
+  // --yearly asks for the yearly price; the flag takes no value, so the plan after it is still read.
+  await run(["upgrade", "--yearly", "pro"], { env: KEY });
+  assert.deepEqual(JSON.parse(seen.at(-1).body), { plan: "pro", interval: "year" });
 });
 
 test("mcp-config prints a command or config per client", async () => {
@@ -378,4 +381,76 @@ test("post sends auto_thread, repeat and replies; post-many reads a file; events
   assert.equal(r.code, 0, r.stderr);
   r = await run(["delete", "post_1", "--series"], { env: KEY });
   assert.deepEqual(seen.at(-1).query, { series: "true" });
+});
+
+test("brief, queue and queue links", async () => {
+  routes["GET /v1/brief"] = () => ({ json: { object: "brief", text: "Plain and friendly." } });
+  routes["PATCH /v1/brief"] = () => ({ json: { object: "brief", text: "No prices." } });
+  routes["GET /v1/queue"] = () => ({ json: { object: "queue", needs_you: [], going_out: [], went_out: [] } });
+  routes["GET /v1/queue-links"] = () => ({ json: { object: "list", data: [] } });
+  routes["POST /v1/queue-links"] = () => ({ status: 201, json: { object: "queue_link", id: "ql_1", url: "https://socialsforai.com/queue/ql_1.sig" } });
+  routes["DELETE /v1/queue-links/ql_1"] = () => ({ json: { object: "queue_link", id: "ql_1", revoked_at: "2026-12-13T00:00:00Z" } });
+
+  let r = await run(["brief", "--ref", "harbor"], { env: KEY });
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(seen.at(-1).path, "/v1/brief");
+  assert.deepEqual(seen.at(-1).query, { external_ref: "harbor" });
+
+  r = await run(["brief", "set", "--text", "No prices.", "--ref", "harbor"], { env: KEY });
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(seen.at(-1).method, "PATCH");
+  assert.deepEqual(JSON.parse(seen.at(-1).body), { text: "No prices.", external_ref: "harbor" });
+  r = await run(["brief", "set"], { env: KEY });
+  assert.equal(r.code, 2);
+  assert.match(r.stderr, /--text/);
+
+  r = await run(["queue", "--ref", "harbor", "--days", "3"], { env: KEY });
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(seen.at(-1).path, "/v1/queue");
+  assert.deepEqual(seen.at(-1).query, { external_ref: "harbor", days: "3" });
+
+  r = await run(["queue-links", "create", "--name", "Harbor Coffee", "--ref", "harbor", "--access", "approve"], { env: KEY });
+  assert.equal(r.code, 0, r.stderr);
+  assert.deepEqual(JSON.parse(seen.at(-1).body), { name: "Harbor Coffee", external_ref: "harbor", access: "approve" });
+  assert.equal(JSON.parse(r.stdout).id, "ql_1");
+  r = await run(["queue-links", "create", "--ref", "harbor"], { env: KEY });
+  assert.equal(r.code, 2);
+  assert.match(r.stderr, /--name/);
+  r = await run(["queue-links", "create", "--name", "X", "--access", "admin"], { env: KEY });
+  assert.equal(r.code, 2);
+
+  r = await run(["queue-links"], { env: KEY });
+  assert.equal(r.code, 0, r.stderr);
+  r = await run(["queue-links", "revoke", "ql_1"], { env: KEY });
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(seen.at(-1).method, "DELETE");
+});
+
+test("grid reads an Instagram account's profile grid", async () => {
+  routes["GET /v1/accounts/acc_ig/grid"] = () => ({ json: { object: "grid", columns: 3, tiles: [] } });
+  let r = await run(["grid", "acc_ig", "--limit", "6"], { env: KEY });
+  assert.equal(r.code, 0, r.stderr);
+  assert.equal(seen.at(-1).path, "/v1/accounts/acc_ig/grid");
+  assert.deepEqual(seen.at(-1).query, { limit: "6" });
+  r = await run(["grid"], { env: KEY });
+  assert.equal(r.code, 2);
+});
+
+test("calendar asks for a month in a time zone", async () => {
+  routes["GET /v1/calendar"] = () => ({ json: { object: "calendar", posts: [], days: {} } });
+  const r = await run(["calendar", "--month", "2026-12", "--timezone", "America/Chicago", "--ref", "harbor"], { env: KEY });
+  assert.equal(r.code, 0, r.stderr);
+  assert.deepEqual(seen.at(-1).query, { month: "2026-12", timezone: "America/Chicago", external_ref: "harbor" });
+});
+
+test("tag sets and clears an account's client label", async () => {
+  routes["PATCH /v1/accounts/acc_1"] = () => ({ json: { object: "account", id: "acc_1" } });
+  let r = await run(["tag", "acc_1", "--ref", "harbor"], { env: KEY });
+  assert.equal(r.code, 0, r.stderr);
+  assert.deepEqual(JSON.parse(seen.at(-1).body), { external_ref: "harbor" });
+  r = await run(["tag", "acc_1", "--clear"], { env: KEY });
+  assert.equal(r.code, 0, r.stderr);
+  assert.deepEqual(JSON.parse(seen.at(-1).body), { external_ref: null });
+  r = await run(["tag", "acc_1"], { env: KEY });
+  assert.equal(r.code, 2);
 });

@@ -62,7 +62,8 @@ test("tool choice, destructive opt-in, schemas and errors the model can act on",
   assert.deepEqual(Object.keys(socialsTools({ client: client(), tools: ["create_post", "delete_post"] })), ["create_post", "delete_post"]);
   assert.ok("delete_post" in socialsTools({ client: client(), includeDestructive: true }));
   assert.throws(() => socialsTools({ client: client(), tools: ["nope"] }), /Unknown tools: nope/);
-  assert.equal(Object.keys(all).length, TOOL_DEFINITIONS.length - 1);
+  assert.equal(Object.keys(all).length, TOOL_DEFINITIONS.filter((d) => !d.destructive).length);
+  assert.ok(!("delete_review_reply" in all), "removing a review reply needs opting in too");
 
   routes["GET /v1/posts/post_9"] = () => ({ status: 404, json: { error: { code: "not_found", message: "No post post_9.", fix: "List posts first." } } });
   assert.deepEqual(await runTool(client(), "get_post", { id: "post_9" }), { error: { code: "not_found", message: "No post post_9.", fix: "List posts first." } });
@@ -72,4 +73,16 @@ test("tool choice, destructive opt-in, schemas and errors the model can act on",
   routes["POST /v1/posts"] = () => ({ json: { object: "preflight", ok: true } });
   await runTool(client(), "create_post", { accounts: ["a"], text: "x", dry_run: true });
   assert.equal(seen.at(-1).headers["idempotency-key"], undefined, "dry runs don't need a key");
+});
+
+test("Google Business Profile tools fill both ids into the path and send the change", async () => {
+  routes["POST /v1/accounts/acc_g/reviews/rev%201/reply"] = () => ({ json: { object: "review_reply", review_id: "rev 1", text: "Thank you!" } });
+  const r = await runTool(client(), "reply_to_review", { account_id: "acc_g", review_id: "rev 1", text: "Thank you!" });
+  assert.equal(r.text, "Thank you!");
+  assert.deepEqual(seen.at(-1).json, { text: "Thank you!" });
+  routes["PATCH /v1/accounts/acc_g/profile"] = () => ({ json: { object: "profile_edit_preview", ok: true } });
+  await runTool(client(), "update_business_profile", { account_id: "acc_g", additional_categories: ["Family counselor"], dry_run: true });
+  assert.equal(seen.at(-1).method, "PATCH");
+  assert.deepEqual(seen.at(-1).json, { additional_categories: ["Family counselor"], dry_run: true });
+  assert.ok(TOOL_DEFINITIONS.some((d) => d.name === "get_profile_edit"));
 });

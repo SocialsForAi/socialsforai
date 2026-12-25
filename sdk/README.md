@@ -42,7 +42,17 @@ console.log("Open this to connect:", link.url);
 const result = await socials.connectLinks.waitFor(link.id);
 ```
 
-Bluesky, Mastodon, Telegram, Discord, Slack and Nostr can also connect with credentials the owner gives you: `socials.accounts.connect({ platform: "bluesky", credentials: { identifier, app_password } })`.
+Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, dev.to, WordPress, Ghost, Microsoft Teams and Google Chat can also connect with credentials the owner gives you: `socials.accounts.connect({ platform: "bluesky", credentials: { identifier, app_password } })`.
+
+### Google Business Profile: reviews and profile edits
+
+```js
+const { reviews, unanswered } = await socials.accounts.reviews("acc_...");        // a google_business account
+await socials.accounts.replyToReview("acc_...", reviews[0].id, "Thank you for the kind words!");
+const edit = await socials.accounts.updateProfile("acc_...", { additional_categories: ["Family counselor"] });
+// edit.approval_url: a person approves before anything changes on Google (approval: "none" skips it).
+await socials.profileEdits.get(edit.id);                                            // applied, rejected or failed
+```
 
 ## Approval before publishing
 
@@ -117,6 +127,8 @@ const ok = await verifyWebhook(process.env.SOCIALS_WEBHOOK_SECRET, req.headers["
 | Accounts | `accounts.list`, `accounts.get`, `accounts.connect`, `accounts.disconnect`, `connectLinks.create`, `connectLinks.get`, `connectLinks.waitFor` |
 | Posts | `posts.create`, `posts.createMany`, `posts.list`, `posts.get`, `posts.update`, `posts.delete`, `posts.metrics`, `posts.replies`, `posts.waitForApproval` |
 | Events | `events.list` (what happened since an event id; for clients that can't receive webhooks) |
+| Brief | `brief.get` (the owner's guidance to read before drafting), `brief.set` |
+| Queue | `queue.get` (waiting for approval, scheduled, went out), `calendar.get` (a month of posts by day), `accounts.grid` (how an Instagram profile grid will look), `queueLinks.create`, `queueLinks.list`, `queueLinks.revoke` (a page a client opens to see and approve their posts) |
 | Media | `media.upload`, `media.createUpload`, `media.uploadLarge` |
 | Webhooks and keys | `webhooks.list`, `webhooks.create`, `webhooks.delete`, `keys.list`, `keys.create`, `keys.revoke`, `verifyWebhook` |
 | Service | `platforms.list`, `health.get` |

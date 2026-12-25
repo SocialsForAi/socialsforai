@@ -13,7 +13,7 @@ from urllib import error as urlerror
 from urllib import parse, request
 
 DEFAULT_BASE_URL = "https://socialsforai.com"
-VERSION = "0.1.0"
+VERSION = "0.3.1"
 
 
 class SocialsError(Exception):
@@ -94,14 +94,54 @@ class Accounts(_Group):
         return self._c.request("GET", f"/v1/accounts/{_quote(id)}")
 
     def connect(self, platform: str, credentials: Mapping[str, str], external_ref: str | None = None) -> dict:
-        """Connect Bluesky, Mastodon, Telegram, Discord, Slack or Nostr with credentials the owner gave you (or "sandbox" with {})."""
+        """Connect a network that takes credentials: Bluesky, Mastodon, Telegram, Discord, Slack, Nostr, dev.to, WordPress, Ghost, Teams or Google Chat (or "sandbox" with {})."""
         body: dict[str, Any] = {"platform": platform, "credentials": dict(credentials)}
         if external_ref:
             body["external_ref"] = external_ref
         return self._c.request("POST", "/v1/accounts", body=body)
 
+    def update(self, id: str, external_ref: str | None) -> dict:
+        """Set which client the account belongs to (its external_ref), or clear it with None."""
+        return self._c.request("PATCH", f"/v1/accounts/{_quote(id)}", body={"external_ref": external_ref})
+
     def disconnect(self, id: str) -> dict:
         return self._c.request("DELETE", f"/v1/accounts/{_quote(id)}")
+
+    def grid(self, id: str, limit: int | None = None) -> dict:
+        """Instagram: how the profile grid will look once queued posts go out (upcoming first, then what is there)."""
+        return self._c.request("GET", f"/v1/accounts/{_quote(id)}/grid" + _query({"limit": limit}))
+
+    # Google Business Profile accounts (platform "google_business")
+    def reviews(self, id: str) -> dict:
+        """The location's reviews with the owner's replies, the average rating and how many are unanswered."""
+        return self._c.request("GET", f"/v1/accounts/{_quote(id)}/reviews")
+
+    def reply_to_review(self, id: str, review_id: str, text: str) -> dict:
+        """Post or replace the business's public reply to one review."""
+        return self._c.request("POST", f"/v1/accounts/{_quote(id)}/reviews/{_quote(review_id)}/reply", body={"text": text})
+
+    def delete_review_reply(self, id: str, review_id: str) -> dict:
+        return self._c.request("DELETE", f"/v1/accounts/{_quote(id)}/reviews/{_quote(review_id)}/reply")
+
+    def profile(self, id: str) -> dict:
+        """The profile's fields as Google has them, plus edits waiting for approval."""
+        return self._c.request("GET", f"/v1/accounts/{_quote(id)}/profile")
+
+    def update_profile(self, id: str, *, approval: str | None = None, dry_run: bool = False, **changes: Any) -> dict:
+        """Propose a change to description, website, regular_hours, special_hours or additional_categories.
+        Held for a person's approval (approval_url) unless approval="none"; dry_run=True has Google validate it only."""
+        body: dict[str, Any] = dict(changes)
+        if approval:
+            body["approval"] = approval
+        if dry_run:
+            body["dry_run"] = True
+        return self._c.request("PATCH", f"/v1/accounts/{_quote(id)}/profile", body=body)
+
+
+class ProfileEdits(_Group):
+    def get(self, id: str) -> dict:
+        """Where a proposed profile change stands: pending_approval, applied, rejected or failed."""
+        return self._c.request("GET", f"/v1/profile-edits/{_quote(id)}")
 
 
 class ConnectLinks(_Group):
@@ -197,6 +237,55 @@ class Events(_Group):
         return self._c.request("GET", "/v1/events" + _query({"after": after, "types": types, "limit": limit, "wait": wait_seconds}))
 
 
+class Queue(_Group):
+    def get(self, external_ref: str | None = None, days: int | None = None) -> dict:
+        """What a person reviews, in order: needs_you (waiting for approval), going_out (scheduled) and went_out.
+        external_ref narrows it to one client."""
+        return self._c.request("GET", "/v1/queue" + _query({"external_ref": external_ref, "days": days}))
+
+
+class Calendar(_Group):
+    def get(self, month: str | None = None, timezone: str | None = None, external_ref: str | None = None, from_: str | None = None, to: str | None = None) -> dict:
+        """A month of posts by day (month "YYYY-MM", timezone an IANA name), or a range of up to 62 days with from_ and to."""
+        return self._c.request("GET", "/v1/calendar" + _query({"month": month, "timezone": timezone, "external_ref": external_ref, "from": from_, "to": to}))
+
+
+class QueueLinks(_Group):
+    def create(self, name: str, external_ref: str | None = None, account_ids: list[str] | None = None, access: str | None = None, expires_in: int | None = None) -> dict:
+        """A page a client opens, with no account, to see and act on their queue. Give them the url.
+        access is "view", "approve" or "edit" (the default)."""
+        body: dict[str, Any] = {"name": name}
+        if external_ref:
+            body["external_ref"] = external_ref
+        if account_ids:
+            body["account_ids"] = list(account_ids)
+        if access:
+            body["access"] = access
+        if expires_in:
+            body["expires_in"] = expires_in
+        return self._c.request("POST", "/v1/queue-links", body=body)
+
+    def list(self) -> list[dict]:
+        return self._c.request("GET", "/v1/queue-links")["data"]
+
+    def revoke(self, id: str) -> dict:
+        """Turn a link off; its URL stops working at once."""
+        return self._c.request("DELETE", f"/v1/queue-links/{_quote(id)}")
+
+
+class Brief(_Group):
+    def get(self, external_ref: str | None = None) -> dict:
+        """The owner's standing guidance to read before drafting; with external_ref, that client's too."""
+        return self._c.request("GET", "/v1/brief" + _query({"external_ref": external_ref}))
+
+    def set(self, text: str, external_ref: str | None = None) -> dict:
+        """Replace the workspace's brief, or one client's with external_ref. An empty text removes it."""
+        body: dict[str, Any] = {"text": text}
+        if external_ref:
+            body["external_ref"] = external_ref
+        return self._c.request("PATCH", "/v1/brief", body=body)
+
+
 class Webhooks(_Group):
     def list(self) -> list[dict]:
         return self._c.request("GET", "/v1/webhooks")["data"]
@@ -238,10 +327,15 @@ class SocialsForAI:
         self.workspaces = Workspaces(self)
         self.workspace = Workspace(self)
         self.accounts = Accounts(self)
+        self.profile_edits = ProfileEdits(self)
         self.connect_links = ConnectLinks(self)
         self.posts = Posts(self)
         self.media = Media(self)
         self.events = Events(self)
+        self.queue = Queue(self)
+        self.calendar = Calendar(self)
+        self.queue_links = QueueLinks(self)
+        self.brief = Brief(self)
         self.webhooks = Webhooks(self)
         self.keys = Keys(self)
 
@@ -258,9 +352,12 @@ class SocialsForAI:
     def health(self) -> dict:
         return self.request("GET", "/v1/health", auth=False, ok_statuses=(503,))
 
-    def upgrade_link(self, plan: str) -> dict:
-        """A payment link for a human: you can't pay, the workspace owner can."""
-        return self.request("POST", "/v1/upgrade-links", body={"plan": plan})
+    def upgrade_link(self, plan: str = "pro", interval: str = "month") -> dict:
+        """A payment link for a human: you can't pay, the workspace owner can. interval "year" pays yearly ($100/yr for Pro)."""
+        body = {"plan": plan}
+        if interval == "year":
+            body["interval"] = "year"
+        return self.request("POST", "/v1/upgrade-links", body=body)
 
     def request(self, method: str, path: str, *, body: Any = None, raw: bytes | None = None, headers: Mapping[str, str] | None = None, auth: bool = True, ok_statuses: tuple[int, ...] = ()) -> Any:
         """Low-level request. Retries 429, 5xx and network errors (honouring Retry-After); never retries other errors."""
