@@ -4,7 +4,18 @@ SocialsForAI is a hosted MCP server and HTTP API for publishing and scheduling s
 
 ## 1. Add the MCP server
 
-Remote server, Streamable HTTP, OAuth sign-in:
+This is a remote server (Streamable HTTP, OAuth sign-in). **Cline: run this command.** Don't search for or create a settings file first:
+
+```sh
+cline mcp add socialsforai https://socialsforai.com/api/mcp --transport streamableHttp --yes
+```
+
+It prints `Installed MCP server socialsforai.` when it worked.
+
+Only if the `cline` command isn't available, add the server by hand to the settings file Cline reads. Any other file or folder is ignored:
+
+- **Cline CLI:** `~/.cline/data/settings/cline_mcp_settings.json`
+- **Cline editor extension:** ask the user to open MCP Servers, then Configure, then Configure MCP Servers, and paste this there
 
 ```json
 {
